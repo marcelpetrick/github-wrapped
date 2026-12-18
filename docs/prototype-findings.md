@@ -48,3 +48,20 @@ The original 4,357 attributed commits were replayed from the saved provenance to
 | `e44a5a0` | The default public view showed label and legend parity. Dense-label limitations remain documented above. |
 | `aa0e6ba` | Original counts and coverage matched the preserved provenance. Black and Ruff passed. |
 | `961ae18` | Chromium rendered all six insight cards. Older snapshots can omit daily activity and public counters. |
+
+## Video export
+
+In Chromium, **Render video** downloaded a 1920×1080 H.264 MP4 from the saved 2026 snapshot with Light mode and 2× playback. The download lasted 6.515 seconds. The browser shares the PNG chart renderer, and its video composition prints the repository URL and preserves the partial-coverage label. The browser implementation is in `4b8edce`.
+
+The [committed MP4](../media/github-wrapped-marcelpetrick-2026.mp4) uses Light mode, Nightfall, Stacked, square-root scale, six projects per week, and the full year. The chart includes repositories with at least 100 collected commits. Annual totals still describe the full snapshot. Chromium rasterized 288 frames. FFmpeg encoded them using libx264 at 30 fps, CRF 15, the slow preset, High profile, 4:2:0 chroma, and fast start. The clip opens with a 0.4-second hold, reveals at 1.5× over about 6.3 seconds, and holds the completed chart for the remainder.
+
+`ffprobe -v error -show_streams -show_format media/github-wrapped-marcelpetrick-2026.mp4` reports 1920×1080, 30 fps, 9.60 seconds, and 462,741 bytes. FFmpeg decoded the complete file without errors. These measurements fall within the organic video requirements. [LinkedIn video requirements](https://www.linkedin.com/help/linkedin/answer/a7494039)
+
+
+## Expanded public coverage
+
+The first run's 4,357 was already the unfiltered snapshot total. It fetched 24 of 108 default-branch histories and stopped at its anonymous request budget. A separate public Git scan cloned the cached inventory with `git clone --bare --filter=tree:0 --no-tags`, enumerated `refs/heads`, and read commit metadata with `git log --branches`. It covered 197 branch heads across all 108 inventoried owned repositories. After retaining existing assignments and deduplicating by SHA, the snapshot contains 7,237 observed public commits across 70 repositories and 51 active weeks. Attribution used previously REST-linked identities and numeric GitHub noreply identity, including attributable merge and co-author matches. Nine extra REST search pages yielded zero unique SHAs beyond this snapshot. External, unlinked, and private activity can still be missing. Raw files and identity evidence stay local. The original CLI refresh still uses the REST collection policy.
+
+The public calendar heading and the sum of its 365 displayed day counts both gave 9,307 contributions for 2026 on 18 December at 09:50 UTC. The calendar includes activity types beyond commits. The app preserves that published figure separately from collected, deduplicated public commits. [Public calendar](https://github.com/users/marcelpetrick/contributions?from=2026-01-01&to=2026-12-31) · [GitHub contribution criteria](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference)
+
+Commits `0960502` and `7721930` introduced separate metrics and the expanded data. The normalized repository totals add up to 7,237, and the encoded MP4's full chart frame shows both figures plus the cutoff.

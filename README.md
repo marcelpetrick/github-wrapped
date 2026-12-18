@@ -16,7 +16,7 @@ Use Python 3.11 or newer and a modern browser. From the repository root, start t
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and data over HTTP. It opens the bundled 2026 snapshot for `marcelpetrick` and labels the coverage as partial. Keep the terminal open while using the app. Press Ctrl+C to stop the server.
+Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and data over HTTP. It opens the bundled 2026 snapshot for `marcelpetrick` and labels the coverage as partial. It shows 9,307 GitHub profile contributions and 7,237 collected public commits as separate totals. Chart filters only change what is drawn. Keep the terminal open while using the app. Press Ctrl+C to stop the server.
 
 ## Explore and export
 
@@ -27,6 +27,12 @@ Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and d
 5. Select **Insights ↓** for recorded commit leaders, the longest observed streak, pauses between active days, public stars and forks, and the busiest week. Insights cover the saved year. [Insights screenshot](docs/screenshots/insights.webp)
 6. Choose **PNG export** or **Share Wrapped**. Pick **Social card** or **Chart only**, then **Download PNG**. **Share image** uses your device's share menu where available and downloads the PNG otherwise.
 7. To keep the dataset for later, choose **Save JSON**. Reopen it with **Import JSON**.
+
+## Export a video
+
+Set the chart's appearance, week range, and playback speed, then choose **Render video**. Keep the tab active while it records. The browser downloads an MP4 if it supports MP4 encoding, or a WebM if it supports WebM encoding. The video always plays the selected week range from the beginning and includes the GitHub project URL.
+
+[Download the ready-to-post MP4](media/github-wrapped-marcelpetrick-2026.mp4) for the bundled 2026 snapshot. It uses Light mode, Nightfall, Stacked, square-root scaling, and 1.5× playback. The 9.6-second, 1920×1080 clip focuses on projects with at least 100 collected commits. Both totals cover the full snapshot.
 
 ## Collect a fresh snapshot
 
