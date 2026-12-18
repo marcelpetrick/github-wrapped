@@ -1,0 +1,22 @@
+# GitHub Wrapped · 20 LinkedIn talking points
+
+- It turns a year of public GitHub commits into a streamgraph that plays from January to December.
+- Enter a GitHub username and the browser builds that account’s Wrapped.
+- The site runs on GitHub Pages with no login, API token, or application server.
+- A browser worker fetches and processes activity while the page stays responsive.
+- The bundled 2026 Wrapped contains 7,237 observed public commits across 70 repositories.
+- GitHub’s profile calendar showed 9,307 contributions for the same account. That figure includes activity beyond commits.
+- The deeper bundled scan examined 197 public branch heads across 108 owned repositories.
+- Anonymous browser scans have a request budget. Partial results are flagged and still usable.
+- The same commit can appear on multiple branches. Wrapped deduplicates it before counting.
+- The chart uses UTC dates and Monday-start weeks. The 2026 calendar has 53 clipped week slots.
+- Weeks that had yet to happen when the snapshot was taken appear shaded.
+- Square-root and logarithmic scales make smaller bursts visible. The exact commit counts are still available.
+- Chart filters change the waves on screen. The annual total still describes the full saved snapshot.
+- Choose stacked waves or a centered streamgraph.
+- Repository names sit inside their waves where they fit. Thin ribbons get connected callouts.
+- The visual themes grew from three prototypes called Editorial, Studio, and Glass.
+- Nightfall uses blue, teal, violet, and pink inspired by the project’s first mockup.
+- Insights show commit leaders, streaks, pauses and returns, peak weeks, and public star and fork counts.
+- You can export a high-resolution PNG or a short video with the project URL built in.
+- You can save the source snapshot as JSON, reopen it later, and restyle it without fetching GitHub again.
