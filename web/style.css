@@ -207,11 +207,41 @@ body[data-concept="glass"] .settings {
 }
 #chart-coverage { color: var(--accent); margin-top: 6px; }
 :root[data-theme="dark"] body[data-palette="nightfall"] {
-  --chart-background: #111b31;
-  --chart-glow: #223b62;
+  --bg: #0c1222;
+  --panel: #151d34;
+  --control: #222b46;
+  --line: #7785ad55;
+  --text: #f0f3ff;
+  --muted: #bec7de;
+  --accent: #c5cbff;
+  --accent-ink: #171d3b;
+  --glow: #434a7d;
+  --chart-background: #0f182d;
+  --chart-glow: #263d65;
 }
+:root[data-theme="dark"] body[data-palette="nightfall"]::before {
+  height: 630px;
+  background:
+    radial-gradient(ellipse at 9% -8%, #6557a05c, transparent 47%),
+    radial-gradient(ellipse at 62% -12%, #3979a566, transparent 56%);
+  z-index: 0;
+}
+:root[data-theme="dark"] body[data-palette="nightfall"] :is(main, .masthead) { position: relative; }
 :root[data-theme="dark"] body[data-palette="nightfall"] .chart-panel {
-  background: radial-gradient(ellipse at 42% 0%, var(--chart-glow), transparent 68%), var(--chart-background);
+  border-color: #9ba8d14d;
+  box-shadow: inset 0 1px #e4e9ff1a, 0 18px 48px #02061770;
+  background:
+    radial-gradient(ellipse at 40% -8%, var(--chart-glow), transparent 68%),
+    radial-gradient(ellipse at 93% 106%, #44427744, transparent 40%),
+    var(--chart-background);
+}
+:root[data-theme="dark"] body[data-palette="nightfall"][data-concept="editorial"] main { padding-top: 21px; }
+:root[data-theme="dark"] body[data-palette="nightfall"][data-concept="editorial"] h1 {
+  font-size: clamp(52px, 6.3vw, 88px);
+}
+:root[data-theme="dark"] body[data-palette="nightfall"] .summary article {
+  background: linear-gradient(132deg, #25304d, var(--panel) 70%);
+  box-shadow: inset 0 1px #e4e9ff12;
 }
 @media (min-width: 900px) {
   body[data-concept="studio"] .workspace { grid-template-rows: auto minmax(0, 1fr) auto; }

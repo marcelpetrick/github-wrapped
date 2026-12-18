@@ -177,6 +177,13 @@ function ribbonPath(points, geometry, startWeek, endWeek, smoothing) {
 function addAxes(svg, model, geometry, theme, settings) {
   const { x, top, bottom, left, right, baseline, step } = geometry;
   const { startWeek, endWeek, weeks } = model;
+  if (settings.layout === 'stacked' && settings.palette === 'nightfall') {
+    for (let tick = 0; tick < 5; tick++) {
+      const y = top + (bottom - top) * tick / 5;
+      svg.append(svgElement('line', { x1: left, y1: y, x2: right, y2: y,
+        stroke: theme.line, 'stroke-dasharray': '5 6' }));
+    }
+  }
   let monthNumber = -1;
   let lastLabelX = -Infinity;
   for (let index = startWeek; index <= endWeek; index++) {
