@@ -1,12 +1,15 @@
 # GitHub Wrapped
 
-[![Pipeline: planned](https://img.shields.io/badge/pipeline-planned-lightgrey)](vision.md)
+[![Pages pipeline](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
+[![GitHub Pages](https://img.shields.io/website?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2F&label=GitHub%20Pages)](https://marcelpetrick.github.io/github-wrapped/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Latest release: none](https://img.shields.io/badge/latest_release-none-lightgrey)](https://github.com/marcelpetrick/github-wrapped/releases)
+[![Latest release](https://img.shields.io/github/v/release/marcelpetrick/github-wrapped?label=release)](https://github.com/marcelpetrick/github-wrapped/releases)
 
 GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. The first prototype uses [@marcelpetrick’s](https://github.com/marcelpetrick) 2026 activity.
 
 ![The Nightfall chart showing marcelpetrick’s partial public 2026 activity](docs/screenshots/editorial.webp)
+
+Open the [live site](https://marcelpetrick.github.io/github-wrapped/) to explore the bundled snapshot or import a saved Wrapped JSON file.
 
 ## Run the local prototype
 
@@ -44,6 +47,10 @@ python3 collector/collect.py marcelpetrick --year 2026 --output .local/wrapped-2
 
 In the app, choose **Import JSON** and open `.local/wrapped-2026.json`. This keeps the bundled snapshot available in the dataset menu. Replace `marcelpetrick` with another public GitHub username to collect that account. The collector uses anonymous GitHub requests, so results may be partial. Raw responses stay in `.local/github/`.
 
-See the [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [prototype scope](docs/requirements.md). Testing is deferred for this design iteration.
+## Check and deploy
+
+Run `bash localPipeline.sh` from the repository root to check and stage the same static files that GitHub Actions publishes. Pushes to `main` deploy to GitHub Pages after the checks pass. Pull requests run the checks without publishing. See the [deployment guide](docs/deployment.md) for prerequisites and the published file list.
+
+See the [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [prototype scope](docs/requirements.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE).

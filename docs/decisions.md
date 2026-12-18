@@ -24,3 +24,9 @@ Proposed, not confirmed: default top-N 6, UTC author timestamps, D3, editorial U
 
 - **GW-02** The user reported that the profile showed over 9,000 contributions and asked to keep the true totals visible when the chart is filtered. Expand the public commit snapshot with a Git branch scan and show GitHub's published contribution total separately. Display chart-visible, selected-week, and full-snapshot counts independently.
 - **GW-07** The user requested 1.5× playback for the committed clip. Use the screenshot's Light mode and palette. Focus the clip on repositories with at least 100 collected commits so labels remain easy to read. Show the cutoff and both unfiltered summary totals on the card.
+
+## GitHub Pages and repository About
+
+- **GW-08** The user asked for GitHub Pages with checks before deployment after pushes to `main`, plus README badges and updated repository About metadata. Create `main` from the pushed prototype and set it as the default. Keep the existing `master` branch available. Publish a checked static artifact using GitHub Actions.
+- **GW-08** Publish the bundled public snapshot, illustrative data, browser application, and reference MP4. Collection stays in the local CLI. The public site can import saved JSON.
+- **GW-08** Replace the old “Create your own chart for your annual activity! #wip” description with one about saved public data, weekly waves, insights, and PNG or video exports. The [collector](../collector/collect.py), [chart](../web/chart.js), [insights](../web/insights.js), and [exporters](../web/export.js) support the wording. The topic list covers the domain, visualization, technologies, hosting, and video export.

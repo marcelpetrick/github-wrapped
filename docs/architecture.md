@@ -36,3 +36,24 @@ flowchart LR
     server -->|"Reads local public or illustrative dataset"| snapshot
     browser -->|"Loads HTML, modules and selected JSON over localhost"| server
 ```
+
+## C4 level 2 · Hosted delivery
+
+Scope is the Pages deployment. The same browser code and saved JSON used locally run at the repository subpath.
+
+```mermaid
+flowchart LR
+    contributor["Person · repository contributor"]
+    visitor["Person · site visitor"]
+    subgraph hosted["GitHub Wrapped · hosted delivery"]
+        source["Repository · main branch"]
+        action["Build environment · GitHub Actions"]
+        pages["Static hosting · GitHub Pages"]
+        app["Container · browser chart, insights and export"]
+    end
+    contributor -->|"Pushes a commit"| source
+    source -->|"Triggers checks and staging"| action
+    action -->|"Deploys the checked static artifact"| pages
+    visitor -->|"Opens the site and uses controls"| app
+    app -->|"Loads the modules and snapshots over HTTPS"| pages
+```
