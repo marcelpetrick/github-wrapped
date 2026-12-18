@@ -206,6 +206,13 @@ body[data-concept="glass"] .settings {
   }
 }
 #chart-coverage { color: var(--accent); margin-top: 6px; }
+:root[data-theme="dark"] body[data-palette="nightfall"] {
+  --chart-background: #111b31;
+  --chart-glow: #223b62;
+}
+:root[data-theme="dark"] body[data-palette="nightfall"] .chart-panel {
+  background: radial-gradient(ellipse at 42% 0%, var(--chart-glow), transparent 68%), var(--chart-background);
+}
 @media (min-width: 900px) {
   body[data-concept="studio"] .workspace { grid-template-rows: auto minmax(0, 1fr) auto; }
 }

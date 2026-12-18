@@ -10,6 +10,7 @@ export const palettes = Object.freeze({
   aurora: ['#7acda6', '#9c92e9', '#77b9e8', '#dda0d4', '#93d4c6', '#c2a8e9', '#aecc7d', '#88a6ee', '#eea0ab', '#6bbbad', '#c3dca9', '#abb7e7'],
   mono: ['#25354d', '#8e9eb3', '#4a5e79', '#ccd6e2', '#617792', '#a4b4c8', '#3b4e68', '#788ba3', '#b8c5d5', '#526984', '#71839a', '#dbe3eb'],
   neon: ['#a997fc', '#69e1ae', '#fd97bb', '#71d5ed', '#fbad76', '#b5c967', '#da8ef0', '#7ba8fe', '#f4c86e', '#79dcda', '#f68c99', '#a7df78'],
+  nightfall: ['#69d3ea', '#9d8aff', '#f3a5db', '#72a9ff', '#81e5c1', '#b4a1ef', '#59bccb', '#c2b9fb', '#ffb8d3', '#8494fb', '#a4e1f7', '#93dbc5'],
 });
 
 const defaults = {
@@ -325,6 +326,7 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
       svg.append(defs, ribbons);
       groups = new Map();
       const placed = [];
+      const luminous = options.palette === 'nightfall' && options.theme === 'dark';
       if (measurement) measurement.font = `680 ${options.compact ? 17 : 13}px system-ui, sans-serif`;
       for (const { repository, points } of geometry.layers) {
         const path = ribbonPath(points, geometry, model.startWeek, model.endWeek, options.smoothing);
@@ -333,12 +335,13 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
         const gradient = svgElement('linearGradient', { id: gradientId, x1: 0, x2: 0, y1: 0, y2: 1 });
         gradient.append(
           svgElement('stop', { offset: 0, 'stop-color': repository.color, 'stop-opacity': 1 }),
-          svgElement('stop', { offset: 1, 'stop-color': repository.color, 'stop-opacity': .72 }),
+          svgElement('stop', { offset: 1, 'stop-color': repository.color, 'stop-opacity': luminous ? .4 : .72 }),
         );
         defs.append(gradient);
         const group = svgElement('g');
         group.append(svgElement('path', { d: path, fill: `url(#${gradientId})`,
-          'fill-opacity': options.opacity, stroke: repository.color, 'stroke-opacity': .7, 'stroke-width': .85 }));
+          'fill-opacity': options.opacity, stroke: repository.color,
+          'stroke-opacity': luminous ? .95 : .7, 'stroke-width': luminous ? 1.25 : .85 }));
         if (options.labels) addLabel(group, repository, points, geometry, model, theme, placed, options, measurement);
         groups.set(repository.id, group);
         ribbons.append(group);

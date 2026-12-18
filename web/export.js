@@ -43,8 +43,16 @@ export async function createPng(dataset, settings, state) {
   const text = colors.getPropertyValue('--text').trim();
   const muted = colors.getPropertyValue('--muted').trim();
   context.scale(2, 2);
-  context.fillStyle = colors.getPropertyValue('--bg').trim();
+  context.fillStyle = colors.getPropertyValue('--chart-background').trim() || colors.getPropertyValue('--bg').trim();
   context.fillRect(0, 0, width, height);
+  const glow = colors.getPropertyValue('--chart-glow').trim();
+  if (glow) {
+    const lighting = context.createRadialGradient(width * .42, 0, 0, width * .42, 0, width * .64);
+    lighting.addColorStop(0, glow);
+    lighting.addColorStop(1, 'transparent');
+    context.fillStyle = lighting;
+    context.fillRect(0, 0, width, height);
+  }
 
   const activity = await svgImage(svg);
   const top = social ? 116 : 35;

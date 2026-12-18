@@ -87,6 +87,7 @@ function readSettings() {
 function draw() {
   if (!dataset) return;
   settings = readSettings();
+  document.body.dataset.palette = settings.palette;
   const status = dataset.coverage.status;
   const future = dataset.weeks.some(week => week.status === 'future') ? ' · Shaded bands indicate future weeks' : '';
   const coverage = status === 'illustrative' ? 'Illustrative data' : status === 'complete' ? 'Public snapshot' : 'Partial public snapshot';
@@ -399,5 +400,10 @@ const initial = new URLSearchParams(location.search);
 const concept = initial.get('concept');
 for (const button of document.querySelectorAll('[data-concept-choice]')) {
   if (button.dataset.conceptChoice === concept) button.click();
+}
+for (const id of ['palette', 'layout']) {
+  const select = byId(id);
+  const value = initial.get(id);
+  if ([...select.options].some(option => option.value === value)) select.value = value;
 }
 load(initial.get('data') === 'mock' ? 'mock' : 'real');
