@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { makeChart } from './chart.js';
 import { createPng, projectUrl } from './export.js';
+import { renderInsights } from './insights.js';
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat();
@@ -148,6 +149,8 @@ function displayDataset(value) {
   byId('stat-commits').textContent = stats.commits;
   byId('stat-repos').textContent = stats.repos;
   byId('stat-weeks').textContent = stats.weeks;
+  renderInsights(byId('insights'), dataset);
+  byId('year-in-detail').hidden = false;
   const privateStatus = dataset.coverage.privateActivity === 'unavailable' ? ' Anonymous private activity is unavailable.' : '';
   byId('coverage').textContent = dataset.coverage.summary + privateStatus;
   byId('source-status').textContent = '';

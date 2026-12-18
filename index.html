@@ -44,13 +44,16 @@
             <p id="chart-caption">Weekly commits by repository</p>
             <p id="chart-coverage"></p>
           </div>
-          <label class="dataset-label">
-            <span class="sr-only">Dataset</span>
-            <select id="dataset-source">
-              <option value="real">Public snapshot</option>
-              <option value="mock">Illustrative data</option>
-            </select>
-          </label>
+          <div class="chart-actions">
+            <label class="dataset-label">
+              <span class="sr-only">Dataset</span>
+              <select id="dataset-source">
+                <option value="real">Public snapshot</option>
+                <option value="mock">Illustrative data</option>
+              </select>
+            </label>
+            <a class="insights-link" href="#year-in-detail">Insights ↓</a>
+          </div>
         </div>
         <div class="chart-wrap">
           <svg id="chart" viewBox="0 0 1200 450" aria-label="Weekly activity across repositories"></svg>
@@ -89,6 +92,11 @@
         <article><span>◫</span><div><strong id="stat-commits">—</strong><small>Recorded commits</small></div></article>
         <article><span>◇</span><div><strong id="stat-repos">—</strong><small>Active repositories</small></div></article>
         <article><span>⌁</span><div><strong id="stat-weeks">—</strong><small>Recorded active weeks</small></div></article>
+      </section>
+
+      <section id="year-in-detail" class="year-details" aria-labelledby="insights-title" hidden>
+        <h2 id="insights-title">Year in detail</h2>
+        <div id="insights"></div>
       </section>
 
       <footer class="data-footer">
