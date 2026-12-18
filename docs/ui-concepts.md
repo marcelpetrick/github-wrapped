@@ -1,6 +1,6 @@
 # UI concepts — three candidates
 
-Status: proposed, not implemented or user-selected. All use the same normalized dataset, renderer and controls. The [approved chart reference](approved-mockup.png) governs the muted default visual direction.
+All three concepts are available in the local prototype. They share the chart, controls, and dataset. Editorial is the provisional entry view. The [approved chart reference](approved-mockup.png) informs the muted palette.
 
 ## A. Editorial story (recommended starting experiment)
 
@@ -55,3 +55,16 @@ Immersive chart with Apple Liquid Glass-inspired controls, optional translucent 
 ## Shared evaluation
 
 Build each as a local browser mockup with identical irregular fixture and controls. Compare chart legibility, time to generate/share, ease of finding advanced controls, label collisions, theme contrast, narrow-screen behavior, export fidelity and animation. Record screenshots and findings. No concept is approved yet; A is a proposed starting point, not a binding choice.
+
+
+## Local comparison
+
+Open the [Editorial](http://127.0.0.1:8765/?data=mock), [Studio](http://127.0.0.1:8765/?concept=studio&data=mock), or [Glass](http://127.0.0.1:8765/?concept=glass&data=mock) view after starting the local server. These links open the same illustrative dataset with the same initial chart settings.
+
+| Concept | Prototype treatment | Desktop observation | Screenshot |
+|---|---|---|---|
+| Editorial | Large serif headline, full-width chart, settings below | The wave shapes are easy to scan. Adjustments take an extra click. | [Editorial](screenshots/editorial-mock.webp) |
+| Studio | Compact headline and an open settings sidebar | Several controls are visible at once. The chart and wave labels have less horizontal space. | [Studio](screenshots/studio.webp) |
+| Glass | Violet stage, floating playback strip, and a settings sheet on desktop | Playback stands out. Opening the sheet covers part of the chart. | [Glass](screenshots/glass.webp) |
+
+The [real snapshot](screenshots/editorial.webp) has much more uneven activity than the fixture. The prototype opens that snapshot with square-root scaling so smaller recorded weeks remain visible. Exact counts remain available in the chart tooltips. The local prototype uses the saved account and offers JSON import. Username generation in the browser is Phase B.

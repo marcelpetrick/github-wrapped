@@ -1,0 +1,11 @@
+# Local prototype requirements
+
+| ID | Source | Priority | Observable acceptance | Implementation and evidence |
+|---|---|---|---|---|
+| GW-01 | User request and vision §§1–2 | Required | The repository describes the product, its local entry point and the design alternatives. | [README](../README.md), [vision](../vision.md), [UI concepts](ui-concepts.md) |
+| GW-02 | User request and vision §§3–4, 8 | Required | An anonymous collector produces a saved 2026 snapshot for `marcelpetrick`, with 53 clipped weeks, observed counts, explicit future weeks, and coverage details. | [Collector](../collector/collect.py), [snapshot](../data/real.json), [collection evidence](research.md) |
+| GW-03 | User request and vision §§5–6 | Required | The three layouts display the same dataset. Weekly limits, scales, highlighting, and playback leave the saved counts intact and issue no GitHub requests. | [App](../web/app.js), [chart](../web/chart.js), [design comparison](ui-concepts.md) |
+| GW-04 | Vision §7 | Prototype | Preview a branded social card or chart-only image. Save a PNG or use file sharing where the browser supports it. | [Export renderer](../web/export.js), [findings](prototype-findings.md) |
+| GW-05 | User request and vision §§2, 9 | Required | Prototype changes use coherent commits. Design artifacts and known limits are recorded. | [Decision log](decisions.md), [review notes](prototype-findings.md) |
+
+Automated acceptance and browser interaction checks are deferred for the design phase. The evidence records the collected dataset, the rendered designs, and static review findings.
