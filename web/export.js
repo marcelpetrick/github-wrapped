@@ -85,7 +85,8 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
   context.fillStyle = muted;
   const scope = dataset.kind === 'mock' ? 'Illustrative data' : dataset.coverage.status === 'complete' ? 'Public snapshot' : 'Partial public snapshot';
   const scale = { linear: 'Linear', sqrt: 'Square root', log: 'Logarithmic' }[settings.scale];
-  context.fillText(scope + ' · ' + scale + ' scale', 44, height - 33);
+  const projectFilter = video && settings.minCommits > 1 ? ' · Repos with ≥' + settings.minCommits + ' commits' : '';
+  context.fillText(scope + ' · ' + scale + ' scale' + projectFilter, 44, height - 33);
   context.textAlign = 'right';
   context.fillText(video ? repositoryUrl : projectUrl, width - 44, height - 33);
 

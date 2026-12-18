@@ -160,7 +160,7 @@ function displayDataset(value) {
   const historyCoverage = incomplete && knownHistories.length
     ? ' · ' + number.format(completeHistories) + ' of ' + number.format(knownHistories.length) + historyLabel
     : '';
-  const coverageLabel = value.kind === 'mock' ? 'Illustrative data' : incomplete ? 'Partial public snapshot · Full-year total unknown' : 'Public snapshot';
+  const coverageLabel = value.kind === 'mock' ? 'Illustrative data' : incomplete ? 'Partial public snapshot · Full commit total unknown' : 'Public snapshot';
   const future = dataset.weeks.some(week => week.status === 'future') ? ' · Shaded bands indicate future weeks' : '';
   byId('chart-coverage').textContent = coverageLabel + historyCoverage + future;
   byId('stat-repos').textContent = stats.repos;
