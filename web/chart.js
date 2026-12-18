@@ -208,35 +208,110 @@ function addAxes(svg, model, geometry, theme, settings) {
     stroke: theme.baseline, 'stroke-dasharray': '3 6' }));
 }
 
-function addLabel(group, repository, points, geometry, model, theme, placed, settings, measurement) {
-  const fontSize = settings.compact ? 17 : 13;
-  const textWidth = measurement
-    ? measurement.measureText(repository.name).width
-    : fontSize * [...graphemes.segment(repository.name)].length;
-  const width = textWidth + 4;
+function overlapsLabel(position, placed, fontSize) {
+  return placed.some(label => Math.abs(label.x - position.x) < (label.width + position.width) / 2 + 5
+    && Math.abs(label.y - position.y) < fontSize + 5);
+}
+
+function labelCandidates(points, geometry, model, width, fontSize) {
+  const anchors = [];
+  const inWave = [];
   const halfWeeks = Math.max(0, Math.floor(width / geometry.step / 2 + .35));
-  const options = [];
-  for (let index = model.startWeek + halfWeeks; index <= model.endWeek - halfWeeks; index++) {
-    const band = points.slice(index - halfWeeks, index + halfWeeks + 1);
-    if (band.some(point => !point.value)) continue;
-    const upper = Math.max(...band.map(point => point.upper));
-    const lower = Math.min(...band.map(point => point.lower));
-    if (lower - upper >= fontSize + 4) options.push({ index, upper, lower });
-  }
-  options.sort((a, b) => points[b.index].value - points[a.index].value || a.index - b.index);
-  for (const { index, upper, lower } of options) {
+  for (let index = model.startWeek; index <= model.endWeek; index++) {
+    const point = points[index];
+    if (!point.value) continue;
     const x = geometry.x(index) + geometry.step / 2;
-    const y = (upper + lower) / 2;
-    if (placed.some(label => Math.abs(label.x - x) < (label.width + width) / 2 + 8
-      && Math.abs(label.y - y) < fontSize + 4)) continue;
-    const color = settings.theme === 'dark' ? '#fff' : theme.label;
-    group.append(svgElement('text', { x, y, fill: color, 'font-size': fontSize,
+    const y = (point.upper + point.lower) / 2;
+    const anchor = { x, y, index, width, thickness: point.lower - point.upper };
+    anchors.push(anchor);
+    if (x - width / 2 < geometry.left || x + width / 2 > geometry.right) continue;
+    const band = points.slice(index - halfWeeks, index + halfWeeks + 1);
+    if (band.length !== halfWeeks * 2 + 1 || band.some(neighbor => !neighbor.value)) continue;
+    const top = Math.max(...band.map(neighbor => neighbor.upper));
+    const bottom = Math.min(...band.map(neighbor => neighbor.lower));
+    if (bottom - top >= fontSize + 4) inWave.push({ ...anchor, y: (top + bottom) / 2 });
+  }
+  anchors.sort((a, b) => b.thickness - a.thickness);
+  inWave.sort((a, b) => b.thickness - a.thickness);
+  return { anchors, inWave };
+}
+
+function positionCallout(anchors, placed, geometry, fontSize) {
+  const row = fontSize + 7;
+  const anchor = anchors[0];
+  const minimumX = geometry.left + anchor.width / 2;
+  const maximumX = geometry.right - anchor.width / 2;
+  for (let distance = 1; distance <= 8; distance++) {
+    for (const point of anchors.slice(0, 4)) {
+      for (const [horizontal, vertical] of [[0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0]]) {
+        const x = Math.max(minimumX, Math.min(maximumX, point.x + horizontal * distance * row * 1.5));
+        const y = point.y + vertical * distance * row;
+        const candidate = { x, y, width: anchor.width, index: point.index, anchor: point };
+        if (y >= geometry.top + row / 2 && y <= geometry.bottom - row / 2
+          && !overlapsLabel(candidate, placed, fontSize)) return candidate;
+      }
+    }
+  }
+  // Prefer a free slot anywhere in the plot over covering an existing name.
+  for (let y = geometry.top + row / 2; y <= geometry.bottom - row / 2; y += row) {
+    for (let x = minimumX; x <= maximumX; x += row) {
+      const candidate = { x, y, width: anchor.width, index: anchor.index, anchor };
+      if (!overlapsLabel(candidate, placed, fontSize)) return candidate;
+    }
+  }
+  return { ...anchor, x: Math.max(minimumX, Math.min(maximumX, anchor.x)), anchor };
+}
+
+function addLabels(svg, groups, geometry, model, theme, settings, measurement) {
+  const fontSize = settings.compact ? 17 : 13;
+  if (measurement) measurement.font = `680 ${fontSize}px system-ui, sans-serif`;
+  const measure = name => measurement ? measurement.measureText(name).width : fontSize * [...graphemes.segment(name)].length;
+  const dark = settings.theme === 'dark';
+  const placed = [];
+  const pending = [];
+  const labels = svgElement('g', { 'pointer-events': 'none', 'aria-hidden': 'true' });
+  svg.append(labels);
+
+  function render(repository, position, name) {
+    const { x, y, anchor, width, index } = position;
+    const group = svgElement('g', { 'data-repository-label': repository.name });
+    if (anchor) {
+      group.append(
+        svgElement('line', { x1: anchor.x, y1: anchor.y, x2: x, y2: y, stroke: repository.color, 'stroke-opacity': .72 }),
+        svgElement('circle', { cx: anchor.x, cy: anchor.y, r: 2, fill: repository.color }),
+        svgElement('rect', { x: x - width / 2, y: y - (fontSize + 4) / 2, width, height: fontSize + 4,
+          rx: 4, fill: dark ? '#152039' : '#f7f8fb', 'fill-opacity': .94, stroke: repository.color, 'stroke-opacity': .65 }),
+      );
+    }
+    group.append(svgElement('text', { x, y, fill: dark ? '#fff' : theme.label, 'font-size': fontSize,
       'font-weight': 680, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-      'paint-order': 'stroke', 'stroke-width': 3, 'stroke-linejoin': 'round',
-      stroke: settings.theme === 'dark' ? '#1d283c' : '#f7f8fb', 'stroke-opacity': .72,
-    }, repository.name));
-    placed.push({ x, y, width });
-    break;
+      'paint-order': 'stroke', 'stroke-width': anchor ? 0 : 3, 'stroke-linejoin': 'round',
+      stroke: dark ? '#1d283c' : '#f7f8fb', 'stroke-opacity': .72,
+    }, name));
+    labels.append(group);
+    Object.assign(groups.get(repository.id), { label: group, labelWeek: index + .5 });
+    placed.push(position);
+  }
+
+  for (const { repository, points } of geometry.layers) {
+    if (!groups.has(repository.id)) continue;
+    let name = repository.name;
+    const maximumWidth = (geometry.right - geometry.left) * .55;
+    if (measure(name) > maximumWidth) {
+      name = '';
+      for (const { segment } of graphemes.segment(repository.name)) {
+        if (measure(name + segment + '…') > maximumWidth) break;
+        name += segment;
+      }
+      name += '…';
+    }
+    const { anchors, inWave } = labelCandidates(points, geometry, model, measure(name) + 10, fontSize);
+    const position = inWave.find(candidate => !overlapsLabel(candidate, placed, fontSize));
+    if (position) render(repository, position, name);
+    else pending.push({ repository, anchors, name });
+  }
+  for (const { repository, anchors, name } of pending) {
+    render(repository, positionCallout(anchors, placed, geometry, fontSize), name);
   }
 }
 
@@ -325,9 +400,7 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
       const ribbons = svgElement('g', { 'clip-path': `url(#${clipId})` });
       svg.append(defs, ribbons);
       groups = new Map();
-      const placed = [];
       const luminous = options.palette === 'nightfall' && options.theme === 'dark';
-      if (measurement) measurement.font = `680 ${options.compact ? 17 : 13}px system-ui, sans-serif`;
       for (const { repository, points } of geometry.layers) {
         const path = ribbonPath(points, geometry, model.startWeek, model.endWeek, options.smoothing);
         if (!path) continue;
@@ -342,10 +415,10 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
         group.append(svgElement('path', { d: path, fill: `url(#${gradientId})`,
           'fill-opacity': options.opacity, stroke: repository.color,
           'stroke-opacity': luminous ? .95 : .7, 'stroke-width': luminous ? 1.25 : .85 }));
-        if (options.labels) addLabel(group, repository, points, geometry, model, theme, placed, options, measurement);
-        groups.set(repository.id, group);
+        groups.set(repository.id, { ribbon: group });
         ribbons.append(group);
       }
+      if (options.labels) addLabels(svg, groups, geometry, model, theme, options, measurement);
       cursor = svgElement('line', { y1: top, y2: bottom, stroke: theme.axis,
         'stroke-dasharray': '3 4', 'pointer-events': 'none', 'data-chart-interaction': '', visibility: 'hidden' });
       svg.append(cursor);
@@ -360,12 +433,21 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
       shownWeeks = count;
       const width = Math.max(0, Math.min(model.endWeek + 1, count) - model.startWeek) * geometry.step;
       clip.setAttribute('width', width);
+      for (const { label, labelWeek } of groups.values()) {
+        if (!label) continue;
+        const visibility = count >= labelWeek ? 'visible' : 'hidden';
+        if (label.getAttribute('visibility') !== visibility) label.setAttribute('visibility', visibility);
+      }
       if (selectedWeek !== null && selectedWeek >= count) hideInspection();
     },
 
     highlight(repositoryId) {
       highlighted = repositoryId;
-      for (const [id, group] of groups) group.setAttribute('opacity', repositoryId && id !== repositoryId ? .17 : 1);
+      for (const [id, { ribbon, label }] of groups) {
+        const opacity = repositoryId && id !== repositoryId ? .17 : 1;
+        ribbon.setAttribute('opacity', opacity);
+        label?.setAttribute('opacity', opacity);
+      }
     },
   };
   return chart;
