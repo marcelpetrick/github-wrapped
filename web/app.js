@@ -151,13 +151,14 @@ function displayDataset(value) {
   byId('stat-commits').textContent = stats.commits;
   byId('profile-stat').hidden = stats.profileContributions === null;
   byId('stat-profile-contributions').textContent = stats.profileContributions ?? '—';
-  const { status, histories } = dataset.coverage;
+  const { status, histories, gitHistories } = dataset.coverage;
   const incomplete = value.kind === 'public' && status !== 'complete';
   byId('stat-commits-label').textContent = value.kind === 'mock' ? 'Illustrative commits' : 'Public commits collected';
-  const knownHistories = Object.values(histories ?? {});
+  const knownHistories = Object.values(gitHistories ?? histories ?? {});
   const completeHistories = knownHistories.filter(history => history?.status === 'complete' || history?.status === 'empty').length;
+  const historyLabel = gitHistories ? ' owned repository histories scanned' : ' discovered repository histories complete';
   const historyCoverage = incomplete && knownHistories.length
-    ? ' · ' + number.format(completeHistories) + ' of ' + number.format(knownHistories.length) + ' discovered repository histories complete'
+    ? ' · ' + number.format(completeHistories) + ' of ' + number.format(knownHistories.length) + historyLabel
     : '';
   const coverageLabel = value.kind === 'mock' ? 'Illustrative data' : incomplete ? 'Partial public snapshot · Full-year total unknown' : 'Public snapshot';
   const future = dataset.weeks.some(week => week.status === 'future') ? ' · Shaded bands indicate future weeks' : '';
