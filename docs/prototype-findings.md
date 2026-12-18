@@ -33,3 +33,18 @@ The export offers a social card and a chart-only PNG. Chromium rendered the 2400
 | `cb033c9` | Browser prototype | Independent static review identified fractional week indexing, malformed imports and data-source errors that obscured provenance. The commit rounds integer inputs, validates imports and preserves chart provenance on load failure. It also clears an active preview when the dataset changes, stops playback on range edits, keeps empty ranges inspectable, and announces keyboard inspection. JavaScript syntax checks passed. |
 
 No test files, test runs, mutation testing, or coverage checks were added in this phase.
+
+
+## Nightfall and insights iteration
+
+The [current desktop view](screenshots/editorial.webp) shows the stacked Nightfall design. Chromium rendered 23 chart labels for the 23 visible legend entries in the default public view. One-off annual activity remains filtered by the default two-commit minimum. The [updated export preview](screenshots/export-preview.webp) rendered at 2400×1254. For very dense imports, callouts can overlap when there is no free label slot. Fast-changing ribbons can also cross an in-wave label near a smoothed edge.
+
+The original 4,357 attributed commits were replayed from the saved provenance to retain distinct UTC dates. Every prior repository and week count matched. The [insights view](screenshots/insights.webp) shows a 19-day observed streak, a 750-commit peak week, and 63 pauses for codingWithGPT. It lists QtScrobbler as the public counter leader among snapshot repositories, with 25 stars and 3 forks at collection.
+
+| Commit | Review evidence |
+|---|---|
+| `02b14b4` | Static review traced the cropped geometry and exact totals. The keyboard end index now stays integral during fractional playback. No timings were benchmarked. |
+| `e46d680`, `5db8c21` | Chromium rendered the dark Nightfall chart, the three concept views, and the PNG preview. |
+| `e44a5a0` | The default public view showed label and legend parity. Dense-label limitations remain documented above. |
+| `aa0e6ba` | Original counts and coverage matched the preserved provenance. Black and Ruff passed. |
+| `961ae18` | Chromium rendered all six insight cards. Older snapshots can omit daily activity and public counters. |

@@ -1,6 +1,6 @@
 # UI concepts — three candidates
 
-All three concepts are available in the local prototype. They share the chart, controls, and dataset. Editorial is the provisional entry view. The [approved chart reference](approved-mockup.png) informs the muted palette.
+All three concepts are available in the local prototype. They share the chart, controls, and dataset. Editorial is the provisional entry view. The Nightfall palette and stacked layout open by default. The [approved chart reference](approved-mockup.png) informs the muted palette.
 
 ## A. Editorial story (recommended starting experiment)
 
@@ -67,4 +67,4 @@ Open the [Editorial](http://127.0.0.1:8765/?data=mock), [Studio](http://127.0.0.
 | Studio | Compact headline and an open settings sidebar | Several controls are visible at once. The chart and wave labels have less horizontal space. | [Studio](screenshots/studio.webp) |
 | Glass | Violet stage, floating playback strip, and a settings sheet on desktop | Playback stands out. Opening the sheet covers part of the chart. | [Glass](screenshots/glass.webp) |
 
-The [real snapshot](screenshots/editorial.webp) has much more uneven activity than the fixture. The prototype opens that snapshot with square-root scaling so smaller recorded weeks remain visible. Exact counts remain available in the chart tooltips. The local prototype uses the saved account and offers JSON import. Username generation in the browser is Phase B.
+The [real snapshot](screenshots/editorial.webp) has much more uneven activity than the fixture. The prototype opens that snapshot with square-root scaling so smaller recorded weeks remain visible. Exact counts remain available in the chart tooltips. Every visible repository gets an in-wave name or an anchored callout. The local prototype uses the saved account and offers JSON import. Username generation in the browser is Phase B.
