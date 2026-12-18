@@ -3,7 +3,7 @@
 [![Pages pipeline](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/website?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2F&label=GitHub%20Pages)](https://marcelpetrick.github.io/github-wrapped/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/marcelpetrick/github-wrapped?label=release)](https://github.com/marcelpetrick/github-wrapped/releases)
+[![Release: unreleased](https://img.shields.io/badge/release-unreleased-lightgrey)](https://github.com/marcelpetrick/github-wrapped/releases)
 
 GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. It opens with [@marcelpetrick’s](https://github.com/marcelpetrick) bundled 2026 snapshot.
 
