@@ -105,6 +105,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .legend { display: flex; gap: 4px 8px; flex-wrap: wrap; max-height: 100px; overflow: auto; color: var(--muted); }
 .legend button { display: flex; gap: 6px; align-items: center; max-width: 100%; border: 1px solid transparent; border-radius: 5px; padding: 3px 6px; background: transparent; color: inherit; font-size: 11px; overflow-wrap: anywhere; }
 .legend button[aria-pressed="true"] { border-color: var(--line); color: var(--text); }
+.chart-totals { margin: 6px 6px 2px; color: var(--muted); font-size: 11px; }
 .swatch { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 .settings { min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
 .settings summary { padding: 9px 13px; cursor: pointer; color: var(--muted); font-weight: 630; font-size: 13px; }
@@ -114,6 +115,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .setting-fields label.check { display: flex; align-items: center; }
 .setting-fields input, .setting-fields select { min-width: 0; }
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.summary:has(#profile-stat:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .summary article { display: flex; gap: 12px; align-items: center; min-width: 0; padding: 12px 15px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
 .summary article > span { display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 auto; color: var(--accent); border: 1px solid var(--line); border-radius: 9px; background: var(--control); font-size: 20px; }
 .summary strong, .summary small { display: block; }
@@ -167,6 +169,7 @@ body[data-concept="glass"] .timeline { margin: 5px auto 9px; max-width: 690px; p
   .timeline { gap: 4px; }
   .timeline output { min-width: 51px; font-size: 10px; }
   .summary { gap: 6px; }
+  .summary:has(#profile-stat:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary article { padding: 7px; gap: 5px; align-items: flex-start; }
   .summary article > span { display: none; }
   .summary strong { font-size: 17px; }

@@ -91,10 +91,6 @@ function draw() {
   if (!dataset) return;
   settings = readSettings();
   document.body.dataset.palette = settings.palette;
-  const status = dataset.coverage.status;
-  const future = dataset.weeks.some(week => week.status === 'future') ? ' · Shaded bands indicate future weeks' : '';
-  const coverage = status === 'illustrative' ? 'Illustrative data' : status === 'complete' ? 'Public snapshot' : 'Partial public snapshot';
-  byId('chart-coverage').textContent = coverage + future;
   const model = chart.update(dataset, settings);
   chart.reveal(revealed);
   const visibleRepos = [...model.visibleSeries];
@@ -108,7 +104,8 @@ function draw() {
   else if (selectedWeeks.some(week => ['partial', 'unknown'].includes(week.status))) emptyMessage = 'No commits observed in this range. Coverage is incomplete.';
   byId('chart-state').textContent = emptyMessage;
   byId('chart-caption').textContent = settings.scale === 'linear' ? 'Weekly commits by repository' : 'Weekly commits · ribbon heights use a transformed scale';
-  byId('visible-totals').textContent = number.format(model.visibleTotal) + ' shown of ' + number.format(model.total) + ' recorded commits in the selected range.';
+  byId('visible-totals').textContent = number.format(model.visibleTotal) + ' shown · ' + number.format(model.total)
+    + ' collected in the selected weeks · ' + stats.commits + ' in the full-year snapshot';
   byId('legend').replaceChildren(...visibleRepos
     .sort((a, b) => b.total - a.total)
     .map(item => {
@@ -135,10 +132,13 @@ function displayDataset(value) {
   pause();
   highlighted = null;
   const observed = dataset.repositories.filter(repository => repository.total > 0);
+  const profileTotal = dataset.coverage.profileContributions?.total;
   stats = {
     commits: number.format(observed.reduce((sum, repository) => sum + repository.total, 0)),
     repos: number.format(observed.length),
     weeks: number.format(dataset.weeks.filter((_, index) => observed.some(repository => repository.counts[index] > 0)).length),
+    profileContributions: value.kind === 'public' && Number.isSafeInteger(profileTotal) && profileTotal >= 0
+      ? number.format(profileTotal) : null,
   };
   byId('year').textContent = dataset.year;
   const subtitle = byId('subtitle');
@@ -149,12 +149,28 @@ function displayDataset(value) {
     subtitle.replaceChildren('A week-by-week view of ', name, '’s public GitHub activity.');
   }
   byId('stat-commits').textContent = stats.commits;
+  byId('profile-stat').hidden = stats.profileContributions === null;
+  byId('stat-profile-contributions').textContent = stats.profileContributions ?? '—';
+  const { status, histories } = dataset.coverage;
+  const incomplete = value.kind === 'public' && status !== 'complete';
+  byId('stat-commits-label').textContent = value.kind === 'mock' ? 'Illustrative commits' : 'Public commits collected';
+  const knownHistories = Object.values(histories ?? {});
+  const completeHistories = knownHistories.filter(history => history?.status === 'complete' || history?.status === 'empty').length;
+  const historyCoverage = incomplete && knownHistories.length
+    ? ' · ' + number.format(completeHistories) + ' of ' + number.format(knownHistories.length) + ' discovered repository histories complete'
+    : '';
+  const coverageLabel = value.kind === 'mock' ? 'Illustrative data' : incomplete ? 'Partial public snapshot · Full-year total unknown' : 'Public snapshot';
+  const future = dataset.weeks.some(week => week.status === 'future') ? ' · Shaded bands indicate future weeks' : '';
+  byId('chart-coverage').textContent = coverageLabel + historyCoverage + future;
   byId('stat-repos').textContent = stats.repos;
   byId('stat-weeks').textContent = stats.weeks;
   renderInsights(byId('insights'), dataset);
   byId('year-in-detail').hidden = false;
   const privateStatus = dataset.coverage.privateActivity === 'unavailable' ? ' Anonymous private activity is unavailable.' : '';
-  byId('coverage').textContent = dataset.coverage.summary + privateStatus;
+  const profileNote = stats.profileContributions
+    ? ' GitHub’s profile total can include issues, pull requests, and other contributions as well as commits.'
+    : '';
+  byId('coverage').textContent = dataset.coverage.summary + privateStatus + profileNote;
   byId('source-status').textContent = '';
   for (const id of ['startWeek', 'endWeek', 'minActiveWeeks', 'scrub']) byId(id).max = dataset.weeks.length;
   byId('startWeek').value = 1;

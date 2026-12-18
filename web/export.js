@@ -70,7 +70,13 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
     context.fillText('GITHUB WRAPPED', 46, 37);
     context.fillStyle = text;
     context.font = '600 19px system-ui, sans-serif';
-    context.fillText(state.stats.commits + ' recorded commits   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks', 44, video ? 575 : 550);
+    const commitLabel = dataset.kind === 'mock' ? ' illustrative commits' : ' public commits collected';
+    context.fillText(state.stats.commits + commitLabel + '   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks', 44, video ? 575 : 550);
+    if (state.stats.profileContributions) {
+      context.font = '15px system-ui, sans-serif';
+      context.fillStyle = muted;
+      context.fillText(state.stats.profileContributions + ' GitHub profile contributions', 44, video ? 604 : 574);
+    }
   } else {
     context.font = '600 16px system-ui, sans-serif';
     context.fillText(fitText(context, 'GitHub Wrapped · @' + dataset.username + ' · ' + dataset.year, 1112), 44, 28);

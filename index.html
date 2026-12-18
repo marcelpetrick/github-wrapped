@@ -70,6 +70,7 @@
           <button id="full-view" class="full-view" type="button">Full view</button>
         </div>
         <div id="legend" class="legend" aria-label="Highlight a repository"></div>
+        <p id="visible-totals" class="chart-totals"></p>
       </section>
 
       <details class="settings" id="settings">
@@ -91,7 +92,8 @@
       </details>
 
       <section class="summary" aria-label="Activity summary">
-        <article><span>◫</span><div><strong id="stat-commits">—</strong><small>Recorded commits</small></div></article>
+        <article id="profile-stat" hidden><span>▦</span><div><strong id="stat-profile-contributions">—</strong><small>GitHub profile contributions</small></div></article>
+        <article><span>◫</span><div><strong id="stat-commits">—</strong><small id="stat-commits-label">Public commits collected</small></div></article>
         <article><span>◇</span><div><strong id="stat-repos">—</strong><small>Active repositories</small></div></article>
         <article><span>⌁</span><div><strong id="stat-weeks">—</strong><small>Recorded active weeks</small></div></article>
       </section>
@@ -102,7 +104,7 @@
       </section>
 
       <footer class="data-footer">
-        <div><p id="coverage" role="status"></p><p id="visible-totals"></p><p id="source-status" role="status"></p></div>
+        <div><p id="coverage" role="status"></p><p id="source-status" role="status"></p></div>
         <label class="import">Import JSON <input type="file" id="import" accept=".json,application/json"></label>
         <button id="download-json" class="button secondary" type="button">Save JSON</button>
       </footer>
