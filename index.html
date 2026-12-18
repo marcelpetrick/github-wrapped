@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive annual retrospective of your public GitHub activity.">
+  <title>GitHub Wrapped · Your year in code</title>
+  <link rel="stylesheet" href="web/style.css">
+  <script type="module" src="web/app.js"></script>
+</head>
+<body data-concept="editorial">
+  <header class="masthead">
+    <a class="brand" href="./"><span class="brand-symbol" aria-hidden="true">⌁</span> GitHub Wrapped</a>
+    <div class="top-actions">
+      <fieldset class="concepts">
+        <legend class="sr-only">UI concept</legend>
+        <button type="button" data-concept-choice="editorial" aria-pressed="true">Editorial</button>
+        <button type="button" data-concept-choice="studio" aria-pressed="false">Studio</button>
+        <button type="button" data-concept-choice="glass" aria-pressed="false">Glass</button>
+      </fieldset>
+      <button id="theme" class="theme" type="button" aria-label="Switch to light mode" title="Switch theme">☼</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="kicker"><span></span> <b id="year">2026</b> RECAP</p>
+      <h1>Your year in <em>code.</em></h1>
+      <div class="intro-line">
+        <p id="subtitle">A week-by-week view of <strong>@marcelpetrick</strong>’s public GitHub activity.</p>
+        <div class="intro-actions">
+          <button type="button" id="open-preview" class="button secondary">PNG export</button>
+          <button type="button" id="share" class="button primary"><span aria-hidden="true">↗</span> Share Wrapped</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="chart-panel" aria-labelledby="chart-title">
+        <div class="chart-header">
+          <div>
+            <h2 id="chart-title">Activity waves</h2>
+            <p id="chart-caption">Weekly commits by repository</p>
+            <p id="chart-coverage"></p>
+          </div>
+          <label class="dataset-label">
+            <span class="sr-only">Dataset</span>
+            <select id="dataset-source">
+              <option value="real">Public snapshot</option>
+              <option value="mock">Illustrative data</option>
+            </select>
+          </label>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 1200 450" aria-label="Weekly activity across repositories"></svg>
+          <p id="chart-state" role="status">Loading the local snapshot…</p>
+        </div>
+        <div class="timeline" aria-label="Animation controls">
+          <button id="play" class="play" type="button" aria-label="Play year" title="Play or pause">▶</button>
+          <button id="restart" type="button" class="icon" aria-label="Restart" title="Restart">↺</button>
+          <input id="scrub" type="range" min="0" max="53" value="53" aria-label="Weeks revealed">
+          <output id="week-label" for="scrub">Full year</output>
+          <label class="speed"><span class="sr-only">Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          <button id="full-view" class="full-view" type="button">Full view</button>
+        </div>
+        <div id="legend" class="legend" aria-label="Highlight a repository"></div>
+      </section>
+
+      <details class="settings" id="settings">
+        <summary>Chart settings <span aria-hidden="true">≋</span></summary>
+        <div class="setting-fields">
+          <label>Palette <select id="palette"><option value="pastel">Soft pastel</option><option value="ocean">Ocean</option><option value="aurora">Aurora</option><option value="mono">High contrast</option><option value="neon">Translucent neon</option></select></label>
+          <label>Scale <select id="scale"><option value="linear">Linear</option><option value="sqrt">Square root</option><option value="log">Logarithmic</option></select></label>
+          <label>Layout <select id="layout"><option value="centered">Centered</option><option value="stacked">Stacked</option></select></label>
+          <label>Projects per week <input id="topN" type="number" min="1" max="30" value="6"></label>
+          <label>Minimum yearly commits <input id="minCommits" type="number" min="1" max="99999" value="2"></label>
+          <label>Minimum active weeks <input id="minActiveWeeks" type="number" min="1" max="53" value="1"></label>
+          <label>Opacity <input id="opacity" type="range" min=".25" max="1" step=".05" value=".8"></label>
+          <label>First week <input id="startWeek" type="number" min="1" max="53" value="1"></label>
+          <label>Last week <input id="endWeek" type="number" min="1" max="53" value="53"></label>
+          <label class="check"><input id="labels" type="checkbox" checked> In-wave labels</label>
+          <label class="check"><input id="smoothing" type="checkbox" checked> Smooth edges</label>
+          <label class="check"><input id="weeklyGuides" type="checkbox"> Weekly guides</label>
+        </div>
+      </details>
+
+      <section class="summary" aria-label="Activity summary">
+        <article><span>◫</span><div><strong id="stat-commits">—</strong><small>Recorded commits</small></div></article>
+        <article><span>◇</span><div><strong id="stat-repos">—</strong><small>Active repositories</small></div></article>
+        <article><span>⌁</span><div><strong id="stat-weeks">—</strong><small>Recorded active weeks</small></div></article>
+      </section>
+
+      <footer class="data-footer">
+        <div><p id="coverage" role="status"></p><p id="visible-totals"></p><p id="source-status" role="status"></p></div>
+        <label class="import">Import JSON <input type="file" id="import" accept=".json,application/json"></label>
+        <button id="download-json" class="button secondary" type="button">Save JSON</button>
+      </footer>
+    </div>
+  </main>
+
+  <div id="inspect" class="tooltip" hidden></div>
+  <div id="inspect-announcement" class="sr-only" aria-live="polite"></div>
+
+  <dialog id="export-dialog" aria-labelledby="preview-title">
+    <div class="dialog-header"><h2 id="preview-title">Export preview</h2><button id="close-preview" class="icon" type="button" aria-label="Close preview">×</button></div>
+    <label class="export-style">Composition <select id="export-style"><option value="social">Social card</option><option value="chart">Chart only</option></select></label>
+    <img id="preview-image" alt="Preview of the PNG export">
+    <p id="export-status" role="status"></p>
+    <div class="dialog-actions">
+      <button id="copy-post" class="button secondary" type="button">Copy post text</button>
+      <button id="save-png" class="button secondary" type="button">Download PNG</button>
+      <button id="share-file" class="button primary" type="button">Share image</button>
+    </div>
+  </dialog>
+</body>
+</html>
