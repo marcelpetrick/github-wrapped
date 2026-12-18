@@ -45,15 +45,17 @@ Scope is the Pages deployment. The same browser code and saved JSON used locally
 flowchart LR
     contributor["Person · repository contributor"]
     visitor["Person · site visitor"]
+    github["External system · GitHub REST API"]
     subgraph hosted["GitHub Wrapped · hosted delivery"]
         source["Repository · main branch"]
         action["Build environment · GitHub Actions"]
         pages["Static hosting · GitHub Pages"]
-        app["Container · browser chart, insights and export"]
+        app["Container · browser worker, chart, insights and export"]
     end
     contributor -->|"Pushes a commit"| source
     source -->|"Triggers checks and staging"| action
     action -->|"Deploys the checked static artifact"| pages
     visitor -->|"Opens the site and uses controls"| app
     app -->|"Loads the modules and snapshots over HTTPS"| pages
+    app -->|"Requests and preprocesses public activity after submission"| github
 ```

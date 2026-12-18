@@ -5,11 +5,11 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/marcelpetrick/github-wrapped?label=release)](https://github.com/marcelpetrick/github-wrapped/releases)
 
-GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. The first prototype uses [@marcelpetrick’s](https://github.com/marcelpetrick) 2026 activity.
+GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. It opens with [@marcelpetrick’s](https://github.com/marcelpetrick) bundled 2026 snapshot.
 
 ![The Nightfall chart showing marcelpetrick’s partial public 2026 activity](docs/screenshots/editorial.webp)
 
-Open the [live site](https://marcelpetrick.github.io/github-wrapped/) to explore the bundled snapshot or import a saved Wrapped JSON file.
+Open the [live site](https://marcelpetrick.github.io/github-wrapped/), enter a public GitHub username, and select **Generate Wrapped**. The browser fetches and processes its 2026 public activity without a login. Large accounts may run into GitHub's anonymous request limits. The page labels partial coverage and keeps the bundled snapshot in the dataset menu.
 
 ## Run the local prototype
 
@@ -31,6 +31,8 @@ Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and d
 6. Choose **PNG export** or **Share Wrapped**. Pick **Social card** or **Chart only**, then **Download PNG**. **Share image** uses your device's share menu where available and downloads the PNG otherwise.
 7. To keep the dataset for later, choose **Save JSON**. Reopen it with **Import JSON**.
 
+Generated snapshots are saved in the current browser for reuse. Use **Fetch fresh data** to collect again, or **Clear saved result** to remove a saved snapshot for that handle. The chart and exports use the dataset currently selected.
+
 ## Export a video
 
 Set the chart's appearance, week range, and playback speed, then choose **Render video**. Keep the tab active while it records. The browser downloads an MP4 if it supports MP4 encoding, or a WebM if it supports WebM encoding. The video always plays the selected week range from the beginning and includes the GitHub project URL.
@@ -39,7 +41,7 @@ Set the chart's appearance, week range, and playback speed, then choose **Render
 
 ## Collect a fresh snapshot
 
-Run the collector in another terminal at the repository root.
+Use the local collector if you want to collect from the command line instead of the browser. Run it in another terminal at the repository root.
 
 ```sh
 python3 collector/collect.py marcelpetrick --year 2026 --output .local/wrapped-2026.json
