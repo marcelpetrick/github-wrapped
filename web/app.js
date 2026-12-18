@@ -2,6 +2,7 @@
 import { makeChart } from './chart.js';
 import { createPng, projectUrl } from './export.js';
 import { renderInsights } from './insights.js';
+import { createTimelineVideo } from './video.js';
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat();
@@ -26,6 +27,7 @@ let loadRevision = 0;
 let exportRevision = 0;
 let png;
 let previewUrl;
+let videoRender;
 
 function label(text, className) {
   const element = document.createElement('span');
@@ -161,6 +163,7 @@ function displayDataset(value) {
   changeReveal(dataset.weeks.length);
   draw();
   for (const id of ['open-preview', 'share', 'download-json']) byId(id).disabled = false;
+  byId('render-video').disabled = false;
 }
 
 function validateDataset(value) {
@@ -266,8 +269,36 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function filename(extension) {
-  return 'github-wrapped-' + dataset.username + '-' + dataset.year + '.' + extension;
+function filename(extension, snapshot = dataset) {
+  return 'github-wrapped-' + snapshot.username + '-' + snapshot.year + '.' + extension;
+}
+
+async function renderVideo() {
+  if (videoRender) {
+    videoRender.abort();
+    return;
+  }
+  if (!dataset) return;
+  pause();
+  const snapshot = dataset;
+  const button = byId('render-video');
+  const status = byId('video-status');
+  const controller = new AbortController();
+  videoRender = controller;
+  button.textContent = 'Cancel video';
+  status.textContent = 'Rendering the selected weeks. Keep this tab active.';
+  try {
+    const { blob, extension } = await createTimelineVideo(snapshot, settings, {
+      stats, highlighted, speed: Number(byId('speed').value), signal: controller.signal,
+    });
+    download(blob, filename(extension, snapshot));
+    status.textContent = extension.toUpperCase() + ' downloaded.';
+  } catch (error) {
+    status.textContent = controller.signal.aborted ? 'Video rendering cancelled.' : error.message;
+  } finally {
+    videoRender = undefined;
+    button.textContent = 'Render video';
+  }
 }
 
 function postText() {
@@ -368,6 +399,7 @@ byId('scrub').addEventListener('input', event => {
   changeReveal(Number(event.target.value));
 });
 byId('open-preview').addEventListener('click', preview);
+byId('render-video').addEventListener('click', renderVideo);
 byId('share').addEventListener('click', preview);
 byId('close-preview').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {

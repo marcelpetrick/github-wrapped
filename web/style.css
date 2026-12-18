@@ -64,6 +64,9 @@ button { color: inherit; }
   line-height: 1;
 }
 .top-actions, .concepts, .intro-actions, .dialog-actions { display: flex; align-items: center; gap: 8px; }
+.intro-actions { flex-wrap: wrap; }
+.video-status { color: var(--muted); font-size: 13px; margin: 8px 0 0; text-align: right; }
+.video-status:empty { display: none; }
 .concepts { min-width: 0; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 10px; gap: 3px; }
 .concepts button, .theme, .icon, .full-view { border: 0; background: transparent; padding: 6px 10px; border-radius: 7px; color: var(--muted); }
 .concepts button[aria-pressed="true"] { background: var(--control); color: var(--text); }
@@ -149,6 +152,7 @@ body[data-concept="glass"] .timeline { margin: 5px auto 9px; max-width: 690px; p
   body[data-concept="studio"] .setting-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
+  .video-status { text-align: left; }
   .masthead, main { padding-left: 14px; padding-right: 14px; }
   .masthead { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
   .brand { gap: 5px; font-size: 13px; }

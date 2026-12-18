@@ -2,6 +2,7 @@
 import { makeChart } from './chart.js';
 
 export const projectUrl = 'https://marcelpetrick.github.io/github-wrapped/';
+const repositoryUrl = 'https://github.com/marcelpetrick/github-wrapped';
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 function fitText(context, value, width) {
@@ -22,29 +23,33 @@ function svgImage(svg) {
   return image.decode().then(() => image).finally(() => URL.revokeObjectURL(url));
 }
 
-export async function createPng(dataset, settings, state) {
-  const social = state.composition === 'social';
+export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
+  const video = state.composition === 'video';
+  const social = video || state.composition === 'social';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('width', '1200');
   svg.setAttribute('height', '450');
   const chart = makeChart(svg);
   chart.update(dataset, { ...settings, compact: false });
-  chart.reveal(state.revealed);
   chart.highlight(state.highlighted);
   svg.querySelector('[data-chart-interaction]')?.remove();
 
   const width = 1200;
-  const height = social ? 627 : 530;
+  const height = video ? 675 : (social ? 627 : 530);
   const canvas = document.createElement('canvas');
-  canvas.width = width * 2;
-  canvas.height = height * 2;
-  const context = canvas.getContext('2d');
+  canvas.width = Math.ceil(width * pixelRatio / 2) * 2;
+  canvas.height = Math.ceil(height * pixelRatio / 2) * 2;
+  const backdrop = document.createElement('canvas');
+  backdrop.width = canvas.width;
+  backdrop.height = canvas.height;
+  const context = backdrop.getContext('2d');
   const colors = getComputedStyle(document.body);
   const text = colors.getPropertyValue('--text').trim();
   const muted = colors.getPropertyValue('--muted').trim();
-  context.scale(2, 2);
+  const accent = colors.getPropertyValue('--accent').trim();
+  context.scale(pixelRatio, pixelRatio);
   context.fillStyle = colors.getPropertyValue('--chart-background').trim() || colors.getPropertyValue('--bg').trim();
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, canvas.width / pixelRatio, canvas.height / pixelRatio);
   const glow = colors.getPropertyValue('--chart-glow').trim();
   if (glow) {
     const lighting = context.createRadialGradient(width * .42, 0, 0, width * .42, 0, width * .64);
@@ -54,20 +59,18 @@ export async function createPng(dataset, settings, state) {
     context.fillRect(0, 0, width, height);
   }
 
-  const activity = await svgImage(svg);
   const top = social ? 116 : 35;
   const plotWidth = social ? 1060 : 1140;
-  context.drawImage(activity, (width - plotWidth) / 2, top, plotWidth, plotWidth * 450 / 1200);
   context.fillStyle = text;
   if (social) {
     context.font = '44px Georgia, serif';
     context.fillText(fitText(context, '@' + dataset.username + ' · ' + dataset.year, 1112), 44, 80);
     context.font = '15px system-ui, sans-serif';
-    context.fillStyle = colors.getPropertyValue('--accent').trim();
+    context.fillStyle = accent;
     context.fillText('GITHUB WRAPPED', 46, 37);
     context.fillStyle = text;
     context.font = '600 19px system-ui, sans-serif';
-    context.fillText(state.stats.commits + ' recorded commits   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks', 44, 550);
+    context.fillText(state.stats.commits + ' recorded commits   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks', 44, video ? 575 : 550);
   } else {
     context.font = '600 16px system-ui, sans-serif';
     context.fillText(fitText(context, 'GitHub Wrapped · @' + dataset.username + ' · ' + dataset.year, 1112), 44, 28);
@@ -78,9 +81,47 @@ export async function createPng(dataset, settings, state) {
   const scale = { linear: 'Linear', sqrt: 'Square root', log: 'Logarithmic' }[settings.scale];
   context.fillText(scope + ' · ' + scale + ' scale', 44, height - 33);
   context.textAlign = 'right';
-  context.fillText(projectUrl, width - 44, height - 33);
+  context.fillText(video ? repositoryUrl : projectUrl, width - 44, height - 33);
 
+  const output = canvas.getContext('2d');
+  output.scale(pixelRatio, pixelRatio);
+  let lastReveal;
+  let activity;
+  return {
+    canvas,
+    startWeek: chart.model.startWeek,
+    endWeek: chart.model.endWeek,
+    async draw(revealed) {
+      if (revealed !== lastReveal || !activity) {
+        chart.reveal(revealed);
+        activity = await svgImage(svg);
+        lastReveal = revealed;
+      }
+      output.drawImage(backdrop, 0, 0, canvas.width / pixelRatio, canvas.height / pixelRatio);
+      output.drawImage(activity, (width - plotWidth) / 2, top, plotWidth, plotWidth * 450 / 1200);
+      if (video) {
+        const progress = Math.min(1, Math.max(0, (revealed - chart.model.startWeek)
+          / (chart.model.endWeek - chart.model.startWeek + 1)));
+        const trackY = 532;
+        const left = 78;
+        output.fillStyle = muted;
+        output.globalAlpha = .25;
+        output.fillRect(left, trackY, plotWidth - 16, 3);
+        output.globalAlpha = 1;
+        output.fillStyle = accent;
+        output.fillRect(left, trackY, (plotWidth - 16) * progress, 3);
+        output.beginPath();
+        output.arc(left + (plotWidth - 16) * progress, trackY + 1.5, 5, 0, Math.PI * 2);
+        output.fill();
+      }
+    },
+  };
+}
+
+export async function createPng(dataset, settings, state) {
+  const frame = prepareExportFrame(dataset, settings, state);
+  await frame.draw(state.revealed);
   return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The browser could not encode the PNG.')), 'image/png');
+    frame.canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The browser could not encode the PNG.')), 'image/png');
   });
 }
