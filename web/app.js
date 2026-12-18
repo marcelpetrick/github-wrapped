@@ -19,6 +19,7 @@ let settings;
 let stats;
 let highlighted = null;
 let revealed = 0;
+let displayedWeek;
 let frame = null;
 let loadRevision = 0;
 let exportRevision = 0;
@@ -92,7 +93,7 @@ function draw() {
   byId('chart-coverage').textContent = coverage + future;
   const model = chart.update(dataset, settings);
   chart.reveal(revealed);
-  const visibleRepos = model.series.filter(item => item.values.slice(model.startWeek, model.endWeek + 1).some(Boolean));
+  const visibleRepos = [...model.visibleSeries];
   if (!visibleRepos.some(item => item.id === highlighted)) highlighted = null;
   chart.highlight(highlighted);
   byId('chart-state').hidden = model.visibleTotal > 0;
@@ -152,6 +153,7 @@ function displayDataset(value) {
   for (const id of ['startWeek', 'endWeek', 'minActiveWeeks', 'scrub']) byId(id).max = dataset.weeks.length;
   byId('startWeek').value = 1;
   byId('endWeek').value = dataset.weeks.length;
+  displayedWeek = undefined;
   changeReveal(dataset.weeks.length);
   draw();
   for (const id of ['open-preview', 'share', 'download-json']) byId(id).disabled = false;
@@ -225,6 +227,8 @@ function changeReveal(count) {
   revealed = count;
   chart.reveal(count);
   const index = Math.floor(count);
+  if (index === displayedWeek) return;
+  displayedWeek = index;
   byId('scrub').value = index;
   byId('week-label').textContent = count >= dataset.weeks.length ? 'Full year' : index ? weekLabel(dataset.weeks[index - 1]) : 'Start';
 }

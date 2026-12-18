@@ -65,18 +65,24 @@ function prepareModel(dataset, settings) {
   }));
   const eligible = series.filter(repository => repository.total >= settings.minCommits
     && repository.activeWeeks >= settings.minActiveWeeks);
+  const visibleRepositories = new Set();
   const top = Array.from({ length: weeks.length }, (_, index) => {
+    if (index < startWeek || index > endWeek) return [];
     const ranked = eligible.filter(repository => repository.counts[index] > 0)
       .sort((a, b) => b.counts[index] - a.counts[index] || compareIds(a, b))
       .slice(0, settings.topN);
-    for (const repository of ranked) repository.values[index] = repository.counts[index];
+    for (const repository of ranked) {
+      repository.values[index] = repository.counts[index];
+      visibleRepositories.add(repository);
+    }
     return ranked;
   });
   const observed = weeks.map((_, index) => series.reduce((sum, repository) => sum + (repository.counts[index] ?? 0), 0));
   const visible = top.map((repositories, index) => repositories.reduce((sum, repository) => sum + repository.counts[index], 0));
   const total = observed.slice(startWeek, endWeek + 1).reduce((sum, count) => sum + count, 0);
   const visibleTotal = visible.slice(startWeek, endWeek + 1).reduce((sum, count) => sum + count, 0);
-  return { weeks, series, top, observed, visible, total, visibleTotal, startWeek, endWeek };
+  const visibleSeries = series.filter(repository => visibleRepositories.has(repository));
+  return { weeks, visibleSeries, top, observed, visible, total, visibleTotal, startWeek, endWeek };
 }
 
 function defineGeometry(model, settings) {
@@ -89,7 +95,7 @@ function defineGeometry(model, settings) {
   const step = (right - left) / (model.endWeek - model.startWeek + 1);
   const x = index => left + (index - model.startWeek) * step;
   const scale = settings.scale === 'sqrt' ? Math.sqrt : settings.scale === 'log' ? Math.log1p : value => value;
-  const { series, startWeek, endWeek } = model;
+  const { visibleSeries: series, startWeek, endWeek } = model;
   const lengths = model.weeks.map((_, index) => series.reduce((sum, repository) => sum + scale(repository.values[index]), 0));
   const max = Math.max(1, ...lengths.slice(startWeek, endWeek + 1));
   const centered = settings.layout !== 'stacked';
@@ -286,7 +292,7 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
   svg.addEventListener('blur', hideInspection);
   svg.addEventListener('keydown', event => {
     if (!model) return;
-    const last = Math.min(model.endWeek, shownWeeks - 1);
+    const last = Math.min(model.endWeek, Math.ceil(shownWeeks) - 1);
     if (event.key === 'Escape') hideInspection();
     else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
