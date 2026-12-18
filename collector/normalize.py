@@ -36,6 +36,10 @@ def timestamp(value):
     return result.astimezone(UTC) if result.tzinfo else None
 
 
+def public_counter(value):
+    return value if type(value) is int and value >= 0 else None
+
+
 def attribution(commit, username, user_id):
     reasons = []
     author = (commit.get("author") or {}).get("login", "")
@@ -144,6 +148,7 @@ def normalize(username, year, collected_at, repositories, observations, coverage
     counts = defaultdict(
         lambda: [None if week["status"] == "future" else 0 for week in weeks]
     )
+    activity_dates = defaultdict(set)
     provenance = []
     unresolved_repositories = {}
     for sha, choices in sorted(candidates.items()):
@@ -160,6 +165,7 @@ def normalize(username, year, collected_at, repositories, observations, coverage
         selected = sources[0]
         commit_date = datetime.fromisoformat(selected["authorAt"]).date()
         counts[selected["repositoryId"]][week_for_date[commit_date]] += 1
+        activity_dates[selected["repositoryId"]].add(commit_date)
         provenance.append(
             {
                 "sha": sha,
@@ -180,8 +186,13 @@ def normalize(username, year, collected_at, repositories, observations, coverage
                 "fork": repo.get("fork"),
                 "createdAt": repo.get("created_at"),
                 "defaultBranch": repo.get("default_branch"),
+                "stargazerCount": public_counter(repo.get("stargazers_count")),
+                "forkCount": public_counter(repo.get("forks_count")),
                 "total": sum(count for count in weekly if count is not None),
                 "counts": weekly,
+                "activityDates": [
+                    day.isoformat() for day in sorted(activity_dates[repo_id])
+                ],
             }
         )
     rows.sort(key=lambda repo: (-repo["total"], identity(repo["fullName"]), repo["id"]))
