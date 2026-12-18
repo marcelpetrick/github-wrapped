@@ -3,8 +3,10 @@ import { makeChart } from './chart.js';
 import { createPng, projectUrl } from './export.js';
 import { renderInsights } from './insights.js';
 import { createTimelineVideo } from './video.js';
+import { bindLiveSource } from './live-source.js';
 
 const byId = id => document.getElementById(id);
+const wrappedYear = 2026;
 const number = new Intl.NumberFormat();
 const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const mobile = matchMedia('(max-width: 640px)');
@@ -212,6 +214,7 @@ function validateDataset(value) {
 }
 
 async function load(source) {
+  liveSource.cancel();
   const revision = ++loadRevision;
   if (!dataset) {
     for (const id of ['open-preview', 'share', 'download-json']) byId(id).disabled = true;
@@ -354,10 +357,36 @@ function preview() {
   updatePreview();
 }
 
+const liveSource = bindLiveSource({
+  year: wrappedYear,
+  validateDataset,
+  onStart() {
+    if (dataset) {
+      ++loadRevision;
+      byId('dataset-source').value = displayedSource;
+    }
+  },
+  onDataset(value) {
+    ++loadRevision;
+    const select = byId('dataset-source');
+    let option = select.querySelector('option[value="live"]');
+    if (!option) {
+      option = new Option('', 'live');
+      select.add(option);
+    }
+    option.textContent = 'Browser · @' + value.username;
+    cached.set('live', value);
+    displayDataset(value);
+    displayedSource = 'live';
+    select.value = 'live';
+  },
+});
+
 byId('dataset-source').addEventListener('change', event => load(event.target.value));
 byId('import').addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file) return;
+  liveSource.cancel();
   const revision = ++loadRevision;
   try {
     const value = validateDataset(JSON.parse(await file.text()));

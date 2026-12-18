@@ -69,6 +69,10 @@ def main():
         source = module.read_text(encoding="utf-8")
         for url in re.findall(r"""\bfrom\s+['"]([^'"]+)['"]""", source):
             check_asset(site, module, url)
+        for url in re.findall(
+            r"""\bnew URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)""", source
+        ):
+            check_asset(site, module, url)
     for dataset in (site / "data").glob("*.json"):
         check_dataset(dataset)
     for video in (site / "media").glob("*.mp4"):
@@ -89,6 +93,7 @@ def main():
         "data/*.json",
         "collector/*.py",
         "scripts/*.py",
+        "scripts/*.mjs",
         "scripts/*.txt",
         ".github/workflows/*.yml",
     )

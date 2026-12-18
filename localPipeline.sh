@@ -19,6 +19,7 @@ bash -n localPipeline.sh
 for module in web/*.js; do
     node --input-type=module --check < "$module"
 done
+node --test scripts/check_browser_collector.mjs
 
 site=$(mktemp -d "$PWD/.local/pages.XXXXXXXX")
 mkdir -p "$site/data" "$site/media" "$site/web"

@@ -36,6 +36,22 @@
         </div>
       </div>
       <p id="video-status" class="video-status" role="status"></p>
+      <form id="wrapped-form" class="wrapped-form">
+        <label for="github-username">GitHub username</label>
+        <div class="wrapped-command">
+          <div class="wrapped-input">
+            <span aria-hidden="true">@</span>
+            <input id="github-username" name="username" type="text" value="marcelpetrick" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="live-progress">
+          </div>
+          <button type="submit" class="button primary">Generate Wrapped</button>
+          <button id="live-cancel" type="button" class="button secondary" hidden>Cancel</button>
+        </div>
+        <p id="live-progress" role="status"></p>
+        <div class="wrapped-cache">
+          <button id="live-refresh" type="button" hidden>Fetch fresh data</button>
+          <button id="live-clear" type="button" hidden>Clear saved result</button>
+        </div>
+      </form>
     </section>
 
     <div class="workspace">
@@ -50,7 +66,7 @@
             <label class="dataset-label">
               <span class="sr-only">Dataset</span>
               <select id="dataset-source">
-                <option value="real">Public snapshot</option>
+                <option value="real">Bundled · @marcelpetrick</option>
                 <option value="mock">Illustrative data</option>
               </select>
             </label>
