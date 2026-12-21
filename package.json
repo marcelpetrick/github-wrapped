@@ -1,12 +1,16 @@
 {
   "name": "github-wrapped",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
   "devDependencies": {
     "@bcoe/v8-coverage": "1.0.2",
+    "markdownlint-cli2": "0.25.0",
     "playwright-core": "1.66.1",
     "v8-to-istanbul": "9.3.0"
+  },
+  "overrides": {
+    "katex": "0.19.1"
   }
 }

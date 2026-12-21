@@ -4,7 +4,6 @@ Confirmed in discussion: local browser prototype first; Python suitable for init
 
 Proposed, not confirmed: default top-N 6, UTC author timestamps, D3, editorial UI as first experiment, rolling ranking/hysteresis, SVG export priority, exact social image dimensions. See vision for remaining decisions.
 
-
 ## First local prototype
 
 - **GW-01** The user requested a local prototype for `marcelpetrick`, three creative UI ideas, atomic commits, and a short README. The initial vision, starter documentation and visual reference and README go to GitHub. Prototype implementation and evidence stay local for design review.
@@ -12,7 +11,6 @@ Proposed, not confirmed: default top-N 6, UTC author timestamps, D3, editorial U
 - **GW-03** Use browser-native SVG and JavaScript. The same renderer supplies three layouts without a package install. Start the real snapshot with square-root scaling, six repositories per week, and a two-commit minimum for the year. These are comparison defaults.
 - **GW-04** Use a 1200×627 social layout rendered at 2× and a chart-only composition. The PNG includes the selected appearance, recorded-data scope, and intended project URL. The public Pages deployment is future work.
 - **GW-05** The user asked to omit testing during this design pass. Capture design screenshots and review the implementation. Defer automated tests, mutation, coverage and CI gates.
-
 
 ## Reference design and year details
 
@@ -32,3 +30,6 @@ Proposed, not confirmed: default top-N 6, UTC author timestamps, D3, editorial U
 - **GW-08** Replace the old “Create your own chart for your annual activity! #wip” description with one about saved public data, weekly waves, insights, and PNG or video exports. The [collector](../collector/collect.py), [chart](../web/chart.js), [insights](../web/insights.js), and [exporters](../web/export.js) support the wording. The topic list covers the domain, visualization, technologies, hosting, and video export.
 - **GW-09** The user asked for a replaceable GitHub username on Pages and approved the browser-only plan. Prefill `marcelpetrick`, keep the bundled snapshot as the initial view, and collect anonymous public REST activity in a module worker on submission. Cache only the normalized results. Keep full commit totals and profile contributions distinct from what the browser can observe.
 - **GW-12** The user requested an editable year. Keep `2026` prefilled beside `marcelpetrick`; accept whole years from 2008 through the current UTC year. Only that default pair uses the bundled snapshot. Collection cancellation, cached results, and browser source labels use the selected year.
+
+- **GW-13** Reuse up to five normalized results in the same browser for 24 hours. Keys include the username and year. A fresh scan bypasses the selected entry, and clearing it leaves other results available.
+- **GW-08** Update the About description to invite visitors to give their commits a victory lap. It names both inputs, the public scope, and the animated waves, insights, PNGs, and videos the page provides without a login. Keep the existing Pages homepage and topics.

@@ -34,7 +34,6 @@ The export offers a social card and a chart-only PNG. Chromium rendered the 2400
 
 No test files, test runs, mutation testing, or coverage checks were added in this phase.
 
-
 ## Nightfall and insights iteration
 
 The [current desktop view](screenshots/editorial.webp) shows the stacked Nightfall design. Chromium rendered 23 chart labels for the 23 visible legend entries in the default public view. One-off annual activity remains filtered by the default two-commit minimum. The [updated export preview](screenshots/export-preview.webp) rendered at 2400×1254. For very dense imports, callouts can overlap when there is no free label slot. Fast-changing ribbons can also cross an in-wave label near a smoothed edge.
@@ -56,7 +55,6 @@ In Chromium, **Render video** downloaded a 1920×1080 H.264 MP4 from the saved 2
 The [committed MP4](../media/github-wrapped-marcelpetrick-2026.mp4) uses Light mode, Nightfall, Stacked, square-root scale, six projects per week, and the full year. The chart includes repositories with at least 100 collected commits. Annual totals still describe the full snapshot. Chromium rasterized 288 frames. FFmpeg encoded them using libx264 at 30 fps, CRF 15, the slow preset, High profile, 4:2:0 chroma, and fast start. The clip opens with a 0.4-second hold, reveals at 1.5× over about 6.3 seconds, and holds the completed chart for the remainder.
 
 `ffprobe -v error -show_streams -show_format media/github-wrapped-marcelpetrick-2026.mp4` reports 1920×1080, 30 fps, 9.60 seconds, and 462,741 bytes. FFmpeg decoded the complete file without errors. These measurements fall within the organic video requirements. [LinkedIn video requirements](https://www.linkedin.com/help/linkedin/answer/a7494039)
-
 
 ## Expanded public coverage
 

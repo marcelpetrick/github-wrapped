@@ -4,9 +4,9 @@
 **Working repository:** `github-wrapped`  
 **Initial account:** `marcelpetrick`  
 **Initial year:** 2026  
-**Proposed deployment:** `https://marcelpetrick.github.io/github-wrapped/` (not yet deployed)
+**Live site:** [GitHub Wrapped](https://marcelpetrick.github.io/github-wrapped/)
 
-This document supersedes earlier drafts. MUST denotes a requirement; proposed defaults are experiments, not final decisions. The coding agent should use this document as its starting point, not infer requirements from older drafts.
+This vision records the original design goals and the decisions that carried into the hosted app. See the [requirements](docs/requirements.md) for current acceptance checks and the [research log](docs/research.md) for open coverage questions.
 
 ## 1. Product vision
 
@@ -16,7 +16,7 @@ The centerpiece is an organic, left-to-right weekly streamgraph with pale, muted
 
 ## 2. Delivery phases and priorities
 
-### Phase A — local design laboratory (current priority)
+### Phase A — local design prototypes
 
 - Work locally; no public deployment required. A local Python collector is a suitable starting point, with a browser-based HTML/CSS/JavaScript visualization (D3 is a candidate). A simple static-file server is acceptable for local development.
 - Collect actual public activity for `marcelpetrick` in 2026, preserve the raw results, and generate normalized JSON. An agent with GitHub access can implement the collection; do not make a credential a product requirement. Use anonymous public access as the baseline even locally.
@@ -24,11 +24,11 @@ The centerpiece is an organic, left-to-right weekly streamgraph with pale, muted
 - Iterate quickly on functionality, appearance, controls, animation and exports. Keep collection, processing and presentation independent. Load a saved dataset without network access; never refetch when changing appearance.
 - Do not impose comprehensive unit testing, coverage targets, CI/CD or production-hardening gates during this exploratory phase. Add targeted tests when tricky calculations or failures warrant them. Keep code readable, modular and maintainable; avoid premature abstractions. Manually verify important data and UI behavior.
 
-### Phase B — public GitHub Pages application (after prototype approval)
+### Phase B — public GitHub Pages application
 
 - Static application where anyone enters a public GitHub username and generates a Wrapped. No login, OAuth, API token, credential entry, PHP, database, hosted backend, server-side proxy or other required service. Everything runs in the browser, except GitHub serving its public data and static assets.
 - Port collection to browser-compatible requests, preferably in a Web Worker for responsiveness. Reuse the normalized contract and visualization from Phase A. A worker does not bypass CORS or rate limits.
-- First release targets 2026 only. Parameterize year internally from the start; add selectable previous years later. Current-year results are year-to-date, with future dates marked as such, not zero activity.
+- The first release targeted 2026. The current form accepts years from 2008 through the current UTC year and opens with the bundled 2026 snapshot. Current-year results cover the year to date and mark future weeks separately.
 - Introduce systematic unit/integration tests, accessibility checks, CI and production hardening after the exploratory design stabilizes. Do not treat deployment as a prerequisite for local experimentation.
 
 ## 3. Collection scope and attribution
@@ -70,7 +70,7 @@ The chart is the hero. Use restrained typography, generous spacing, progressive 
 
 ## 7. Export, sharing and branding
 
-Prominent, distinct **PNG export** and large primary **Share** action. Generate everything inside the browser, without sending datasets to an export service. Provide high-resolution PNG with background, labels and attribution; support chart-only and polished Wrapped social card presets. Social card includes username, year, chart and a small set of accurately labeled statistics. Include a LinkedIn-ready composition (proposed 1200×627 or square; research dimensions and legibility). SVG export is a desirable additional format; animated GIF/WebM/MP4 is later, not a blocker. Preview must reflect the selected settings; allow standardized social composition as an alternative to exact current chart.
+Prominent, distinct **PNG export** and large primary **Share** action. Generate everything inside the browser, without sending datasets to an export service. Provide high-resolution PNG with background, labels and attribution; support chart-only and polished Wrapped social card presets. Social card includes username, year, chart and a small set of accurately labeled statistics. Include a LinkedIn-ready composition (proposed 1200×627 or square; research dimensions and legibility). The browser also records MP4 or WebM, depending on available codecs. SVG and GIF remain possible additions. Preview must reflect the selected settings; allow standardized social composition as an alternative to exact current chart.
 
 Use native file sharing where supported, download fallback everywhere, and suggested post text containing a link to the project. Direct LinkedIn publishing is not required and must not introduce authentication. A shareable URL may encode username, year and visual settings, not secrets or private data; recipients may need to fetch their own data and encounter rate limits. Include small, legible attribution to the actual GitHub Pages project URL on shared images, and clickable links in SVG/post text where supported. PNG text is not clickable. Purpose: encourage recipients to generate their own Wrapped and increase visibility of the project. Working name GitHub Wrapped, tagline Your year in code; check naming/trademark conflicts before public release, no implied GitHub affiliation.
 
@@ -80,7 +80,7 @@ Accept the anonymous GitHub REST API primary limit (normally 60 requests/hour/IP
 
 ## 9. Research and repository documentation
 
-All research, UI concepts, experiments, decisions and known limitations must be recorded as Markdown in `docs/` and committed to the project repository. Maintain [research.md](docs/research.md), [ui-concepts.md](docs/ui-concepts.md), [decisions.md](docs/decisions.md), and [prototype-findings.md](docs/prototype-findings.md). Record sources, dates, reproducible experiments, observed results and unresolved questions. Distinguish verified facts from hypotheses. Update documentation alongside relevant implementation changes; keep it lightweight during prototyping. Preserve the approved visual reference. Use readable code and sensible, small commits; do not introduce heavyweight process gates yet.
+All research, UI concepts, experiments, decisions and known limitations must be recorded as Markdown in `docs/` and committed to the project repository. Maintain [research.md](docs/research.md), [ui-concepts.md](docs/ui-concepts.md), [decisions.md](docs/decisions.md), and [prototype-findings.md](docs/prototype-findings.md). Record sources, dates, reproducible experiments, observed results and unresolved questions. Distinguish verified facts from hypotheses. Update documentation alongside relevant implementation changes; keep it lightweight during prototyping. Preserve the approved visual reference. Keep commits focused and run the [deployment checks](docs/deployment.md) for hosted changes.
 
 ## 10. Agent execution order and acceptance
 
@@ -92,12 +92,12 @@ All research, UI concepts, experiments, decisions and known limitations must be 
 
 Success means a beautiful, understandable, reproducible weekly chart with honest data coverage, visible bursts and gaps, consistent project identity, controllable clutter, smooth interaction, reliable local PNG export, and prominent sharing. The final site must function without credentials or a backend, including clear rate-limit failure behavior. Do not claim a feature works until tested.
 
-## 11. Remaining decisions (not blockers for prototyping)
+## 11. Questions for future work
 
 - Exact top-N default, ranking window, threshold, Other category, stacking order and smoothing behavior: compare alternatives on actual data.
 - Exact timestamp and cross-fork assignment policies; branch and external contribution coverage; co-author/merge attribution feasibility under anonymous limits.
 - Anonymous private activity availability and compatible display; omit with explanation if infeasible.
-- Final UI concept, curated palette definitions, language coloring behavior, animation timing/autoplay, default scale and export composition.
-- Final frontend stack and dependency choices, additional statistics, SVG and later animation exports, cache policy and naming check.
+- Improve layout and label placement for dense snapshots, and explore language coloring.
+- Evaluate further activity statistics, SVG and GIF exports, and naming.
 
-No need to ask the user again about settled constraints: local-first, public-only collection, no login/token/backend, 2026 first, previous years later, curated palettes, light/dark, prominent sharing, browser export, documentation in docs, and testing deferred during heavy prototyping.
+The hosted and local app both collect public data without a login, token, or application server. The [browser collection guide](docs/browser-collection.md) documents the request budget and cache.

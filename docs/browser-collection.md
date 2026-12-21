@@ -1,16 +1,16 @@
-# Browser collection plan
+# Browser collection
 
 ## Outcome
 
 GW-09 adds a GitHub username field to the Pages site. It starts with `marcelpetrick` and the bundled 2026 snapshot. Selecting **Generate Wrapped** collects public activity for the entered account. The request starts explicitly, so opening the site, typing, and adjusting chart controls use no GitHub REST quota.
 
-## Implementation
+## Request lifecycle
 
-1. Add the username form, loading state, cancellation, and a way to return to the bundled snapshot.
+1. The form starts the request and shows progress. Changing the source or entering a new pair cancels an active scan.
 2. Collect public REST results in a module worker. List owned public repositories for metadata, then run dated commit search and check a bounded set of owned default-branch histories. Report coverage and preserve a usable partial result if GitHub limits a scan.
 3. Normalize UTC dates, deduplicate commits, and produce the existing version 1 weekly dataset. Reuse the chart, totals, insights, and PNG, video, and JSON exports. Keep GitHub profile contributions separate and show that metric only when it is available.
 4. Save normalized results in the browser by username, year, schema, and collection policy. Allow an explicit fresh scan and cache clearing. Raw API responses and email addresses stay out of browser storage and exported snapshots.
-5. Check normalization, anonymous request handling, and cancellation. Verify the form on Pages, including a different public account, cache reuse, and switching back to the bundled data. Ship through the existing `main` workflow.
+5. Reopen the bundled data from the dataset menu. The browser uses it immediately and makes zero GitHub API calls.
 
 The default year is 2026. The **Year** field accepts a whole year from 2008 through the current UTC year. A browser scan uses anonymous public REST and has less coverage than the bundled native Git scan. The site labels its scope and retains that original snapshot as a separate source. [GitHub CORS support](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests) · [REST rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) · [Commit search](https://docs.github.com/en/rest/search/search#search-commits)
 
@@ -24,6 +24,6 @@ The Pages build embeds the normalized default snapshot as JSON in `index.html`. 
 
 ## Verification
 
-Reviewed implementation commit `7af3c36` for source switching, cancellation, and partial-result handling. Source switches clear the prior collection message. The deployment pipeline verifies worker and module paths and runs six fixture checks for normalization, pagination and deduplication, capped search ranges, rate-limited results, request budgets, cancellation, and invalid or unknown users.
+Reviewed implementation commit `7af3c36` for source switching, cancellation, and partial-result handling. Source switches clear the prior collection message. The deployment pipeline verifies worker and module paths and runs fixture checks for normalization, pagination and deduplication, capped search ranges, rate-limited results, request budgets, cancellation, and invalid or unknown users.
 
-A local Chromium session opened the bundled snapshot, generated a partial public snapshot for `octocat`, reused its saved result, then switched back to the bundled 7,237-commit dataset. The generated view used the same chart and totals as imported snapshots.
+On the published site, Chromium generated `octocat` for 2025, reloaded the page, and reopened the cached pair with zero GitHub API calls. Returning to the bundled pair restored the 7,237-commit dataset. [Release verification](maintenance.md#release-020)

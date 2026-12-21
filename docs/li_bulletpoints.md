@@ -1,10 +1,10 @@
 # GitHub Wrapped · 20 LinkedIn talking points
 
 - It turns a year of public GitHub commits into a streamgraph that plays from January to December.
-- Enter a GitHub username and the browser builds that account’s Wrapped.
+- Enter a GitHub username and year to see that account’s Wrapped. Reopening a recently saved pair takes zero GitHub API calls.
 - The site runs on GitHub Pages with no login, API token, or application server.
 - A browser worker fetches and processes activity while the page stays responsive.
-- The bundled 2026 Wrapped contains 7,237 observed public commits across 70 repositories.
+- The bundled 2026 Wrapped opens without an API call and contains 7,237 observed public commits across 70 repositories.
 - GitHub’s profile calendar showed 9,307 contributions for the same account. That figure includes activity beyond commits.
 - The deeper bundled scan examined 197 public branch heads across 108 owned repositories.
 - Anonymous browser scans have a request budget. Partial results are flagged and still usable.

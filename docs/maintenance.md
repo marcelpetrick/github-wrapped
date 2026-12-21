@@ -1,6 +1,6 @@
 # Maintenance and release record
 
-The default branch and release source are `main`. The branch was synchronized with the public repository at `300ddeb` before this maintenance cycle. The last Pages checks on that commit passed. The repository had no earlier published release.
+The default branch and release source are `main`. The first maintenance pass started from `300ddeb`, before the first tagged release.
 
 | Commit | Change and verification |
 |---|---|
@@ -22,7 +22,7 @@ Run `WRAPPED_STRICT_COVERAGE=1 bash localPipeline.sh`. The same command runs in 
 | Python collector, coverage.py | 296 / 296 | 90 / 90 |
 | Combined | 2,208 / 2,208 | 1,037 / 1,037 |
 
-The gate compares covered counts with measured counts before rounding. It requires 100% measured lines and at least 99% measured branches. It measures the first-party runtime in `web/` and `collector/`. Build and reporting utilities, tests, dependencies, and generated outputs are outside those runtime metrics. The workflow retains machine-readable results and the Pages build exposes badge summaries. Mutation testing was skipped at the user's request.
+The gate compares covered counts with measured counts before rounding. It requires 100% measured lines and at least 99% measured branches. It measures the first-party runtime in `web/` and `collector/`. Build and reporting utilities, tests, dependencies, and generated outputs are outside those runtime metrics. The workflow retains machine-readable results and the Pages build exposes badge summaries. The user deferred mutation testing for this release.
 
 ## Dependencies and documentation
 

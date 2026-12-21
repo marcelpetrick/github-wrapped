@@ -56,7 +56,6 @@ Immersive chart with Apple Liquid Glass-inspired controls, optional translucent 
 
 Build each as a local browser mockup with identical irregular fixture and controls. Compare chart legibility, time to generate/share, ease of finding advanced controls, label collisions, theme contrast, narrow-screen behavior, export fidelity and animation. Record screenshots and findings. No concept is approved yet; A is a proposed starting point, not a binding choice.
 
-
 ## Local comparison
 
 Open the [Editorial](http://127.0.0.1:8765/?data=mock), [Studio](http://127.0.0.1:8765/?concept=studio&data=mock), or [Glass](http://127.0.0.1:8765/?concept=glass&data=mock) view after starting the local server. These links open the same illustrative dataset with the same initial chart settings.

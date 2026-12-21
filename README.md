@@ -33,7 +33,7 @@ Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and d
 6. Choose **PNG export** or **Share Wrapped**. Pick **Social card** or **Chart only**, then **Download PNG**. **Share image** uses your device's share menu where available and downloads the PNG otherwise.
 7. To keep the dataset for later, choose **Save JSON**. Reopen it with **Import JSON**.
 
-Generated snapshots are saved by username and year in the current browser. Use **Fetch fresh data** to collect again, or **Clear saved result** to remove the selected pair. The chart and exports use the dataset currently displayed.
+The browser keeps up to five generated snapshots by username and year for 24 hours. Reopen a saved pair to make zero API calls. Use **Fetch fresh data** to collect again, or **Clear saved result** to remove the selected pair. The chart and exports use the dataset currently displayed.
 
 ## Export a video
 
@@ -55,6 +55,6 @@ In the app, choose **Import JSON** and open `.local/wrapped-2026.json`. This kee
 
 Run `bash localPipeline.sh` from the repository root to check and stage the same static files that GitHub Actions publishes. Pushes to `main` deploy to GitHub Pages after the checks pass. Pull requests run the checks without publishing. See the [deployment guide](docs/deployment.md) for prerequisites and the published file list.
 
-See the [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [prototype scope](docs/requirements.md).
+See the [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [requirements](docs/requirements.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE).

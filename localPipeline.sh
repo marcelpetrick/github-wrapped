@@ -44,6 +44,7 @@ mkdir -p "$check_env/node"
 cp package.json package-lock.json "$check_env/node/"
 npm ci --prefix "$check_env/node" --ignore-scripts --no-audit --no-fund --silent
 node_modules="$check_env/node/node_modules"
+"$node_modules/.bin/markdownlint-cli2"
 if [[ -z ${CHROMIUM_PATH:-} ]]; then
     CHROMIUM_PATH=$(command -v chromium || true)
 fi

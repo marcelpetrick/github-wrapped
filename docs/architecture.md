@@ -1,4 +1,4 @@
-# Local prototype architecture
+# GitHub Wrapped architecture
 
 ## C4 level 1 · System context
 
@@ -51,11 +51,13 @@ flowchart LR
         action["Build environment · GitHub Actions"]
         pages["Static hosting · GitHub Pages"]
         app["Container · browser worker, chart, insights and export"]
+        cache[("Data store · browser localStorage")]
     end
     contributor -->|"Pushes a commit"| source
     source -->|"Triggers checks and staging"| action
     action -->|"Deploys the checked static artifact"| pages
     visitor -->|"Opens the site and uses controls"| app
     app -->|"Loads the modules and snapshots over HTTPS"| pages
-    app -->|"Requests and preprocesses public activity after submission"| github
+    app -->|"Reads and writes normalized results by username and year"| cache
+    app -->|"Requests and preprocesses public activity on a cache miss or fresh scan"| github
 ```

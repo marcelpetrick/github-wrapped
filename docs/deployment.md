@@ -1,6 +1,6 @@
 # GitHub Pages deployment
 
-The [public site](https://marcelpetrick.github.io/github-wrapped/) serves the bundled public and illustrative snapshots. Visitors can generate a snapshot for a public GitHub username or import a Wrapped JSON file. A browser worker requests public data directly from the GitHub REST API. The browser renders charts and exports without a backend.
+The [public site](https://marcelpetrick.github.io/github-wrapped/) serves the bundled public and illustrative snapshots. Visitors can generate a snapshot for a public GitHub username and year or import a Wrapped JSON file. A browser worker requests public data directly from the GitHub REST API. The browser renders charts and exports without a backend.
 
 ## Check the site locally
 
@@ -10,7 +10,7 @@ Use Bash, Node.js with npm, and Python 3 with `venv` and `pip`. GitHub Actions u
 WRAPPED_STRICT_COVERAGE=1 bash localPipeline.sh
 ```
 
-The script exits at the first failed check. It checks Python lint and formatting, shell and JavaScript syntax, workflow YAML, UTF-8 and whitespace conventions, and the staged site's asset references and snapshot totals. The browser collector checks use deterministic API fixtures. A successful run prints the path to a fresh `.local/pages.*` directory. Pass that path to `python3 -m http.server 8765 --directory` to preview the staged site locally.
+The script exits at the first failed check. It checks Python lint and formatting, Markdown style, shell and JavaScript syntax, workflow YAML, UTF-8 and whitespace conventions, and the staged site's asset references and snapshot totals. The browser collector checks use deterministic API fixtures. A successful run prints the path to a fresh `.local/pages.*` directory. Pass that path to `python3 -m http.server 8765 --directory` to preview the staged site locally.
 
 The artifact includes `index.html` with the embedded default snapshot, browser files in `web/`, normalized snapshots in `data/`, the committed MP4 in `media/`, the project license, and the coverage badge data. Raw collection files, the command-line collector, and repository documentation stay outside the Pages deployment.
 
