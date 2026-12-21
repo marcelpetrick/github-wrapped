@@ -301,7 +301,6 @@ function addLabels(svg, groups, geometry, model, theme, settings, measurement) {
   }
 
   for (const { repository, points } of geometry.layers) {
-    if (!groups.has(repository.id)) continue;
     let name = repository.name;
     const maximumWidth = (geometry.right - geometry.left) * .55;
     if (measure(name) > maximumWidth) {
@@ -410,7 +409,6 @@ export function makeChart(svg, { onInspect = () => {} } = {}) {
       const luminous = options.palette === 'nightfall' && options.theme === 'dark';
       for (const { repository, points } of geometry.layers) {
         const path = ribbonPath(points, geometry, model.startWeek, model.endWeek, options.smoothing);
-        if (!path) continue;
         const gradientId = `${clipId}-fill-${groups.size}`;
         const gradient = svgElement('linearGradient', { id: gradientId, x1: 0, x2: 0, y1: 0, y2: 1 });
         gradient.append(

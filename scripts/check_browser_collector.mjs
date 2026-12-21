@@ -155,8 +155,185 @@ test('rejects invalid handles and stops after GitHub reports an unknown user', a
     requests.push(url.pathname);
     return Response.json({ message: 'Not Found' }, { status: 404 });
   };
-  await assert.rejects(collectGitHub('invalid/handle', year, { fetcher, now }), { code: 'invalid-username' });
+  for (const handle of ['invalid/handle', undefined]) {
+    await assert.rejects(collectGitHub(handle, year, { fetcher, now }), { code: 'invalid-username' });
+  }
   assert.deepEqual(requests, []);
   await assert.rejects(collectGitHub(login, year, { fetcher, now }), { code: 'not-found' });
   assert.deepEqual(requests, ['/users/' + login]);
+});
+
+test('attributes owned history commits, preferring the non-fork over duplicate search results', async () => {
+  const branchDate = '2026-01-05T05:30:00Z';
+  const upstream = { ...repository, id: 21, fork: false, language: 'C' };
+  const duplicate = { ...commit('a', branchDate), repository: { ...repository, id: 22, fork: true, full_name: 'other-user/fork' } };
+  const merge = { ...commit('b', branchDate, null), parents: [{}, {}], committer: { login: 'Fixture-User' } };
+  const coauthored = commit('c', branchDate, null);
+  coauthored.commit.message += '\n\nCo-authored-by: Unrelated <example@invalid.test>\nCo-authored-by: Fixture <42+fixture-user@users.noreply.github.com>';
+  const fetcher = async address => {
+    const url = new URL(address);
+    if (url.pathname === '/users/' + login) return Response.json({ login, id: 42 });
+    if (url.pathname === '/users/' + login + '/repos') {
+      return url.searchParams.get('page') === '1'
+        ? Response.json([upstream], { headers: nextPage(url) })
+        : Response.json([null]);
+    }
+    if (url.pathname === '/search/commits') return page([duplicate], 1);
+    assert.equal(url.pathname, '/repos/' + repository.full_name + '/commits');
+    return url.searchParams.get('page') === '1'
+      ? Response.json([commit('a', branchDate), merge], { headers: nextPage(url) })
+      : Response.json([coauthored]);
+  };
+  const result = await collectGitHub(login, year, { fetcher, now });
+  assert.equal(result.coverage.histories[repository.full_name].status, 'complete');
+  assert.deepEqual(result.coverage.attributionCounts, { author: 1, 'merge-committer': 1, 'co-author': 1 });
+  assert.deepEqual(result.repositories.map(({ id, total, language }) => ({ id, total, language })), [
+    { id: upstream.id, total: 3, language: 'C' },
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /users\.noreply\.github\.com|Unrelated/);
+});
+
+test('allows an inaccessible or empty repository and reports an incomplete search', async () => {
+  const inaccessible = { ...repository, id: 44, name: 'gone', full_name: login + '/gone' };
+  const fetcher = async ({ pathname }) => {
+    if (pathname === '/users/' + login) return Response.json({ login });
+    if (pathname === '/users/' + login + '/repos') return Response.json([inaccessible, repository]);
+    if (pathname === '/search/commits') {
+      return Response.json({ items: [commit('a', '2026-01-05T05:30:00Z', null)], total_count: 1, incomplete_results: true });
+    }
+    if (pathname === '/repos/' + inaccessible.full_name + '/commits') return new Response(null, { status: 404 });
+    assert.equal(pathname, '/repos/' + repository.full_name + '/commits');
+    return new Response(null, { status: 409 });
+  };
+  const result = await collectGitHub(login, year, { fetcher, now });
+  assert.equal(result.coverage.search.status, 'partial');
+  assert.equal(result.coverage.histories[inaccessible.full_name].status, 'partial');
+  assert.equal(result.coverage.histories[repository.full_name].status, 'empty');
+  assert.match(result.coverage.summary, /incomplete commit search results/);
+  assert.match(result.coverage.summary, /no longer accessible/);
+  assert.deepEqual(result.repositories, []);
+});
+
+test('rejects invalid years, organization accounts, server and network failures, and malformed JSON', async () => {
+  const unavailable = { code: 'unavailable' };
+  const neverFetch = () => assert.fail('Unexpected GitHub request');
+  await assert.rejects(collectGitHub(login, 2030, { fetcher: neverFetch, now }), { code: 'invalid-year' });
+  for (const [fetcher, expected] of [
+    [async () => Response.json({ login, type: 'Organization' }), { code: 'not-found' }],
+    [async () => new Response(null, { status: 503 }), { ...unavailable, message: /HTTP 503/ }],
+    [async () => { throw new TypeError('Network unavailable'); }, { ...unavailable, message: /could not be reached/ }],
+    [async () => new Response('<html>'), { ...unavailable, message: /unreadable response/ }],
+  ]) {
+    await assert.rejects(collectGitHub(login, year, { fetcher, now }), expected);
+  }
+});
+
+test('rejects a rate limit before any activity and does not retry the exhausted category', async () => {
+  const reset = Date.parse('2026-02-10T12:15:00Z') / 1000;
+  let ownedRequests = 0;
+  const fetcher = async url => {
+    if (url.pathname === '/users/' + login) return Response.json({ login, id: 42 });
+    if (url.pathname === '/users/' + login + '/repos') {
+      ownedRequests++;
+      return Response.json([repository], { headers: { ...nextPage(url), 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(reset) } });
+    }
+    assert.equal(url.pathname, '/search/commits');
+    return Response.json({ message: 'Too many requests' }, { status: 429 });
+  };
+  await assert.rejects(collectGitHub(login, year, { fetcher, now }), {
+    code: 'rate-limited', resetAt: '2026-02-10T12:15:00.000Z',
+  });
+  assert.equal(ownedRequests, 1);
+});
+
+test('stops at the total browser request budget even when GitHub keeps advertising pages', async () => {
+  const calls = [];
+  const fetcher = async url => {
+    calls.push(url.pathname);
+    if (url.pathname === '/users/' + login) return Response.json({ login, id: 42 });
+    assert.equal(url.pathname, '/users/' + login + '/repos');
+    return Response.json([], { headers: nextPage(url) });
+  };
+  await assert.rejects(collectGitHub(login, year, { fetcher, now }), {
+    code: 'unavailable', message: /did not return usable public activity/,
+  });
+  assert.equal(calls.length, 52);
+});
+
+test('ignores malformed commit entries and sorts repositories with equal totals', async () => {
+  const valid = commit('a', '2026-01-05T05:30:00Z');
+  const second = { ...valid, sha: 'b'.repeat(40), repository: { id: 12, name: 'another', full_name: login + '/another' } };
+  const withoutMessage = { ...valid, sha: 'c'.repeat(40), author: null, commit: { author: valid.commit.author } };
+  const withoutDate = { ...valid, sha: 'd'.repeat(40), commit: { message: 'Date missing' } };
+  const entries = [valid, second, withoutMessage, withoutDate, { ...valid, sha: '' }, { ...valid, repository: null }];
+  const { fetcher } = mockGitHub(() => page(entries, entries.length));
+  const result = await collectGitHub(login, year, { fetcher, now });
+  assert.deepEqual(result.repositories.map(({ name, total }) => [name, total]), [['another', 1], ['week-tool', 1]]);
+});
+
+test('preserves usable activity when one API endpoint returns the wrong shape', async () => {
+  const valid = commit('a', '2026-01-05T05:30:00Z');
+  for (const [invalidPath, expected, searchBody, historyBody] of [
+    ['/users/' + login + '/repos', /unreadable repository list/, { items: [valid] }, []],
+    ['/search/commits', /unreadable commit search/, [], [valid]],
+    ['/repos/' + repository.full_name + '/commits', /unreadable commit history/, { items: [valid] }, {}],
+  ]) {
+    const fetcher = async ({ pathname }) => {
+      if (pathname === '/users/' + login) return Response.json({ login, id: 42 });
+      if (pathname === '/users/' + login + '/repos') return Response.json(pathname === invalidPath ? {} : [repository]);
+      if (pathname === '/search/commits') return Response.json(searchBody);
+      return Response.json(historyBody);
+    };
+    const result = await collectGitHub(login, year, { fetcher, now });
+    assert.equal(result.coverage.observedCommitCount, 1);
+    assert.match(result.coverage.summary, expected);
+  }
+  const { fetcher } = mockGitHub(() => Response.json({ message: 'Archive unavailable' }, { status: 503 }));
+  await assert.rejects(collectGitHub(login, year, { fetcher, now }), { code: 'unavailable', message: /HTTP 503/ });
+});
+
+test('honors the search-page budget and reports that further search results were skipped', async () => {
+  const { calls, fetcher } = mockGitHub(url => page([], 1000, nextPage(url)));
+  // A capped query window can consume the allowance before a second window begins.
+  const cappedFetcher = async url => {
+    if (url.pathname === '/search/commits' && !calls.some(call => call.pathname === '/search/commits')) {
+      calls.push(url);
+      return page([], 2000);
+    }
+    return fetcher(url);
+  };
+  const result = await collectGitHub(login, year, { fetcher: cappedFetcher, now });
+  assert.equal(result.coverage.search.requests, 10);
+  assert.match(result.coverage.summary, /search reached its browser request budget/i);
+});
+
+test('distinguishes secondary rate limits from generic forbidden responses', async () => {
+  for (const [response, code] of [
+    [new Response('<html>', { status: 403 }), 'unavailable'],
+    [Response.json({ message: 'Secondary rate limit' }, { status: 403 }), 'rate-limited'],
+    [new Response(null, { status: 403, headers: { 'Retry-After': '60' } }), 'rate-limited'],
+  ]) {
+    await assert.rejects(collectGitHub(login, year, { fetcher: async () => response, now }), { code });
+  }
+});
+
+test('propagates cancellation and unexpected callback failures during discovery', async () => {
+  const controller = new AbortController();
+  const calls = [];
+  const fetcher = async (url, { signal }) => {
+    calls.push(url.pathname);
+    if (url.pathname === '/users/' + login) return Response.json({ login, id: 42 });
+    controller.abort();
+    signal.throwIfAborted();
+  };
+  await assert.rejects(collectGitHub(login, year, { fetcher, now, signal: controller.signal }), { name: 'AbortError' });
+  assert.deepEqual(calls, ['/users/' + login, '/users/' + login + '/repos']);
+
+  const failure = new Error('Progress callback failed');
+  const mock = mockGitHub(() => page([], 0));
+  const onProgress = ({ message }) => {
+    if (message.includes('repositories')) throw failure;
+  };
+  await assert.rejects(collectGitHub(login, year, { fetcher: mock.fetcher, now, onProgress }), failure);
+  assert.equal(mock.calls.length, 1);
 });
