@@ -36,6 +36,9 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
 
   const width = 1200;
   const height = video ? 675 : (social ? 627 : 530);
+  // Leave room for players that center-crop a 16:9 video to fit their window.
+  const inset = video ? 120 : 44;
+  const contentWidth = width - 2 * inset;
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width * pixelRatio / 2) * 2;
   canvas.height = Math.ceil(height * pixelRatio / 2) * 2;
@@ -59,23 +62,26 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
     context.fillRect(0, 0, width, height);
   }
 
-  const top = social ? 116 : 35;
-  const plotWidth = social ? 1060 : 1140;
+  const top = video ? 133 : (social ? 116 : 35);
+  const plotWidth = video ? contentWidth : (social ? 1060 : 1140);
+  const plotLeft = (width - plotWidth) / 2;
   context.fillStyle = text;
   if (social) {
     context.font = '44px Georgia, serif';
-    context.fillText(fitText(context, '@' + dataset.username + ' · ' + dataset.year, 1112), 44, 80);
+    context.fillText(fitText(context, '@' + dataset.username + ' · ' + dataset.year, contentWidth), inset, video ? 94 : 80);
     context.font = '15px system-ui, sans-serif';
     context.fillStyle = accent;
-    context.fillText('GITHUB WRAPPED', 46, 37);
+    context.fillText('GITHUB WRAPPED', inset + 2, video ? 51 : 37);
     context.fillStyle = text;
     context.font = '600 19px system-ui, sans-serif';
     const commitLabel = dataset.kind === 'mock' ? ' illustrative commits' : ' public commits collected';
-    context.fillText(state.stats.commits + commitLabel + '   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks', 44, video ? 575 : 550);
+    const stats = state.stats.commits + commitLabel + '   ·   ' + state.stats.repos + ' active repositories   ·   ' + state.stats.weeks + ' active weeks';
+    const statsText = video ? fitText(context, stats, contentWidth) : stats;
+    context.fillText(statsText, inset, video ? 567 : 550);
     if (state.stats.profileContributions) {
       context.font = '15px system-ui, sans-serif';
       context.fillStyle = muted;
-      context.fillText(state.stats.profileContributions + ' GitHub profile contributions', 44, video ? 604 : 574);
+      context.fillText(state.stats.profileContributions + ' GitHub profile contributions', inset, video ? 594 : 574);
     }
   } else {
     context.font = '600 16px system-ui, sans-serif';
@@ -86,9 +92,13 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
   const scope = dataset.kind === 'mock' ? 'Illustrative data' : dataset.coverage.status === 'complete' ? 'Public snapshot' : 'Partial public snapshot';
   const scale = { linear: 'Linear', sqrt: 'Square root', log: 'Logarithmic' }[settings.scale];
   const projectFilter = video && settings.minCommits > 1 ? ' · Repos with ≥' + settings.minCommits + ' commits' : '';
-  context.fillText(scope + ' · ' + scale + ' scale' + projectFilter, 44, height - 33);
+  const url = video ? repositoryUrl : projectUrl;
+  const details = scope + ' · ' + scale + ' scale' + projectFilter;
+  const detailsText = video ? fitText(context, details, contentWidth - context.measureText(url).width - 24) : details;
+  const footer = height - (video ? 45 : 33);
+  context.fillText(detailsText, inset, footer);
   context.textAlign = 'right';
-  context.fillText(video ? repositoryUrl : projectUrl, width - 44, height - 33);
+  context.fillText(url, width - inset, footer);
 
   const output = canvas.getContext('2d');
   output.scale(pixelRatio, pixelRatio);
@@ -105,20 +115,21 @@ export function prepareExportFrame(dataset, settings, state, pixelRatio = 2) {
         lastReveal = revealed;
       }
       output.drawImage(backdrop, 0, 0, canvas.width / pixelRatio, canvas.height / pixelRatio);
-      output.drawImage(activity, (width - plotWidth) / 2, top, plotWidth, plotWidth * 450 / 1200);
+      output.drawImage(activity, plotLeft, top, plotWidth, plotWidth * 450 / 1200);
       if (video) {
         const progress = Math.min(1, Math.max(0, (revealed - chart.model.startWeek)
           / (chart.model.endWeek - chart.model.startWeek + 1)));
-        const trackY = 532;
-        const left = 78;
+        const trackY = 523;
+        const left = plotLeft + 8;
+        const trackWidth = plotWidth - 16;
         output.fillStyle = muted;
         output.globalAlpha = .25;
-        output.fillRect(left, trackY, plotWidth - 16, 3);
+        output.fillRect(left, trackY, trackWidth, 3);
         output.globalAlpha = 1;
         output.fillStyle = accent;
-        output.fillRect(left, trackY, (plotWidth - 16) * progress, 3);
+        output.fillRect(left, trackY, trackWidth * progress, 3);
         output.beginPath();
-        output.arc(left + (plotWidth - 16) * progress, trackY + 1.5, 5, 0, Math.PI * 2);
+        output.arc(left + trackWidth * progress, trackY + 1.5, 5, 0, Math.PI * 2);
         output.fill();
       }
     },

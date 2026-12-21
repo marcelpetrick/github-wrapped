@@ -10,11 +10,13 @@ const formats = [
 ];
 const frameRate = 30;
 
-function chooseRecorder(stream) {
+function startRecorder(stream) {
   for (const mimeType of formats) {
     if (!MediaRecorder.isTypeSupported(mimeType)) continue;
     try {
-      return new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
+      recorder.start();
+      return recorder;
     } catch (error) {
       if (error.name !== 'NotSupportedError') throw error;
     }
@@ -35,23 +37,38 @@ export async function createTimelineVideo(dataset, settings, {
   const animationDuration = Math.max(2200, 9500 * weekCount / (dataset.weeks.length * speed));
   const introduction = 350;
   const duration = introduction + animationDuration + 1400;
+  const hiddenError = () => new Error('Keep this tab visible while recording the video, then try again.');
+  if (document.hidden) throw hiddenError();
   await frame.draw(startWeek);
   signal?.throwIfAborted();
+  if (document.hidden) throw hiddenError();
 
   const stream = canvas.captureStream(frameRate);
   let recorder;
   let abort;
+  let visibilityChange;
+  let timeout;
+  let finished = false;
   try {
-    recorder = chooseRecorder(stream);
+    recorder = startRecorder(stream);
     const recorded = new Promise((resolve, reject) => {
       const chunks = [];
       abort = () => reject(signal.reason);
       signal?.addEventListener('abort', abort, { once: true });
+      visibilityChange = () => {
+        if (document.hidden) reject(hiddenError());
+      };
+      document.addEventListener('visibilitychange', visibilityChange);
+      timeout = setTimeout(() => reject(new Error('The browser did not finish recording. Try again.')), duration + 5_000);
       recorder.addEventListener('dataavailable', event => {
         if (event.data.size) chunks.push(event.data);
       });
       recorder.addEventListener('error', event => reject(event.error ?? new Error('Video recording failed.')), { once: true });
       recorder.addEventListener('stop', () => {
+        if (!finished) {
+          reject(new Error('The browser stopped recording before the video was complete. Try again.'));
+          return;
+        }
         if (!chunks.length) {
           reject(new Error('The browser produced an empty video.'));
           return;
@@ -62,7 +79,6 @@ export async function createTimelineVideo(dataset, settings, {
     });
 
     async function recordFrames() {
-      recorder.start();
       const started = performance.now();
       let elapsed = 0;
       let previousFrame = -Infinity;
@@ -76,14 +92,22 @@ export async function createTimelineVideo(dataset, settings, {
         const progress = Math.max(0, Math.min(1, (elapsed - introduction) / animationDuration));
         await frame.draw(startWeek + weekCount * progress);
       }
-      if (recorder.state !== 'inactive') recorder.stop();
+      if (recorder.state !== 'inactive') {
+        finished = true;
+        recorder.stop();
+      }
     }
 
     await Promise.race([recordFrames(), recorded]);
     return await recorded;
   } finally {
     signal?.removeEventListener('abort', abort);
-    if (recorder && recorder.state !== 'inactive') recorder.stop();
-    for (const track of stream.getTracks()) track.stop();
+    if (visibilityChange) document.removeEventListener('visibilitychange', visibilityChange);
+    clearTimeout(timeout);
+    try {
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+    } finally {
+      for (const track of stream.getTracks()) track.stop();
+    }
   }
 }
