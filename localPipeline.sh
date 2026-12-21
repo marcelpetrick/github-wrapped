@@ -23,10 +23,11 @@ node --test scripts/check_browser_collector.mjs
 
 site=$(mktemp -d "$PWD/.local/pages.XXXXXXXX")
 mkdir -p "$site/data" "$site/media" "$site/web"
-cp index.html "$site/"
+cp index.html LICENSE "$site/"
 cp data/real.json data/mock.json "$site/data/"
 cp media/github-wrapped-marcelpetrick-2026.mp4 "$site/media/"
 cp web/*.js web/*.css "$site/web/"
+"$python" scripts/embed_snapshot.py "$site"
 "$python" scripts/check_site.py "$site"
 
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then

@@ -36,13 +36,15 @@ function resetMessage(resetAt) {
   return time.getTime() > Date.now() ? ' GitHub’s rate limit resets around ' + time.toLocaleTimeString() + '.' : '';
 }
 
-export function bindLiveSource({ year, validateDataset, onStart, onDataset }) {
+export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBundled }) {
   const form = document.getElementById('wrapped-form');
   const input = document.getElementById('github-username');
   const progress = document.getElementById('live-progress');
+  const budget = document.getElementById('live-budget');
   const cancelButton = document.getElementById('live-cancel');
   const refresh = document.getElementById('live-refresh');
   const clear = document.getElementById('live-clear');
+  const bundledHandle = input.defaultValue.toLowerCase();
   let active;
   let latest;
 
@@ -57,14 +59,16 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset }) {
   function syncControls() {
     cancelButton.hidden = !active;
     const cached = Boolean(readCache()[cacheKey(username())]);
-    refresh.hidden = Boolean(active) || (!cached && latest !== username());
-    clear.hidden = Boolean(active) || !cached;
+    const bundled = username() === bundledHandle;
+    refresh.hidden = bundled || Boolean(active) || (!cached && latest !== username());
+    clear.hidden = bundled || Boolean(active) || !cached;
   }
 
   function cancel(message = '') {
     active?.worker.terminate();
     active = undefined;
     progress.textContent = message;
+    if (!message) budget.textContent = '';
     syncControls();
   }
 
@@ -79,6 +83,8 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset }) {
     if (dataset.coverage.status !== 'complete') status += ' Coverage is partial.';
     status += resetMessage(dataset.coverage.rateLimit?.resetAt);
     progress.textContent = status;
+    if (fromCache) budget.textContent = '0 API calls · Used the saved result';
+    else budget.textContent = dataset.coverage.requestsMade + ' API calls used';
     syncControls();
     return dataset;
   }
@@ -92,6 +98,11 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset }) {
     }
     if (!force && active?.handle === handle) return;
     cancel();
+    if (handle === bundledHandle) {
+      onBundled();
+      budget.textContent = '0 API calls · Used the bundled snapshot';
+      return;
+    }
     onStart();
     const key = cacheKey(handle);
     const saved = readCache()[key];
@@ -118,13 +129,19 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset }) {
     worker.addEventListener('message', ({ data }) => {
       if (active?.worker !== worker) return;
       if (data.type === 'progress') {
-        const { message, remaining } = data.progress;
-        progress.textContent = message + (Number.isInteger(remaining) ? ' · ' + remaining + ' requests left in this API budget' : '');
+        const { message, requests, requestBudget, remaining, bucket } = data.progress;
+        progress.textContent = message;
+        budget.textContent = requests + ' API calls started · ' + (requestBudget - requests) + ' scan requests left';
+        if (Number.isInteger(remaining)) {
+          budget.textContent += ' · GitHub reported ' + remaining + ' ' + bucket + ' requests left';
+        }
         return;
       }
+      const lastBudget = budget.textContent;
       cancel();
       if (data.type === 'error') {
         progress.textContent = data.message + resetMessage(data.resetAt);
+        budget.textContent = lastBudget;
         return;
       }
       if (data.type === 'result') {

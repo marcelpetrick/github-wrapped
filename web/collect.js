@@ -151,7 +151,10 @@ export async function collectGitHub(username, year, {
     const url = new URL(path, api);
     url.search = new URLSearchParams(params);
     requests++;
-    onProgress({ message, requests, remaining: limits[bucket]?.remaining ?? null, resetAt: limits[bucket]?.resetAt ?? null });
+    onProgress({
+      message, requests, requestBudget: maxRequests, bucket,
+      remaining: limits[bucket]?.remaining ?? null, resetAt: limits[bucket]?.resetAt ?? null,
+    });
 
     let response;
     try {

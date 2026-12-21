@@ -7,6 +7,7 @@
   <meta name="description" content="An interactive annual retrospective of your public GitHub activity.">
   <title>GitHub Wrapped · Your year in code</title>
   <link rel="stylesheet" href="web/style.css">
+  <script id="bundled-snapshot" type="application/json"></script>
   <script type="module" src="web/app.js"></script>
 </head>
 <body data-concept="editorial">
@@ -47,6 +48,7 @@
           <button id="live-cancel" type="button" class="button secondary" hidden>Cancel</button>
         </div>
         <p id="live-progress" role="status"></p>
+        <p id="live-budget"></p>
         <div class="wrapped-cache">
           <button id="live-refresh" type="button" hidden>Fetch fresh data</button>
           <button id="live-clear" type="button" hidden>Clear saved result</button>

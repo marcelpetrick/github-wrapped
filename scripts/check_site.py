@@ -61,8 +61,15 @@ def check_text(path):
 def main():
     site = Path(sys.argv[1]).resolve()
     entry_point = site / "index.html"
+    html = entry_point.read_text(encoding="utf-8")
+    embedded = re.search(
+        r'<script id="bundled-snapshot" type="application/json">([^<]+)</script>', html
+    )
+    bundled = json.loads((site / "data/real.json").read_text(encoding="utf-8"))
+    if not embedded or json.loads(embedded[1]) != bundled:
+        raise ValueError("The Pages entry point does not contain its bundled snapshot")
     parser = AssetReferences()
-    parser.feed(entry_point.read_text(encoding="utf-8"))
+    parser.feed(html)
     for url in parser.urls:
         check_asset(site, entry_point, url)
     for module in (site / "web").glob("*.js"):
@@ -84,6 +91,8 @@ def main():
         yaml.safe_load(workflow.read_text(encoding="utf-8"))
     patterns = (
         "index.html",
+        "package.json",
+        "package-lock.json",
         "localPipeline.sh",
         "README.md",
         "vision.md",

@@ -221,9 +221,14 @@ async function load(source) {
   }
   try {
     if (!cached.has(source)) {
-      const response = await fetch(sources[source]);
-      if (!response.ok) throw new Error('Local snapshot unavailable. Choose Illustrative data or import a saved JSON file.');
-      cached.set(source, validateDataset(await response.json()));
+      const embedded = source === 'real' ? byId('bundled-snapshot').textContent : '';
+      if (embedded) {
+        cached.set(source, validateDataset(JSON.parse(embedded)));
+      } else {
+        const response = await fetch(sources[source]);
+        if (!response.ok) throw new Error('Local snapshot unavailable. Choose Illustrative data or import a saved JSON file.');
+        cached.set(source, validateDataset(await response.json()));
+      }
     }
     if (revision === loadRevision) {
       displayDataset(cached.get(source));
@@ -360,6 +365,7 @@ function preview() {
 const liveSource = bindLiveSource({
   year: wrappedYear,
   validateDataset,
+  onBundled: () => load('real'),
   onStart() {
     if (dataset) {
       ++loadRevision;
