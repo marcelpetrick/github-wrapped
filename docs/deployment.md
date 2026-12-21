@@ -4,7 +4,7 @@ The [public site](https://marcelpetrick.github.io/github-wrapped/) serves the bu
 
 ## Check the site locally
 
-Use Bash, Node.js with npm, and Python 3 with `venv` and `pip`. GitHub Actions uses Node.js 26.15.1 and Python 3.14.10. The check script installs pinned tools from PyPI and npm. Set `CHROMIUM_PATH` to use an existing Chromium. If Chromium is absent, the check installs Playwright's pinned Chromium headless shell.
+Use Bash, Node.js with npm, and Python 3 with `venv` and `pip`. GitHub Actions uses Node.js 26.15.1 and Python 3.15.3. The check script installs pinned tools from PyPI and npm. Set `CHROMIUM_PATH` to use an existing Chromium. If Chromium is absent, the check installs Playwright's pinned Chromium headless shell.
 
 ```sh
 WRAPPED_STRICT_COVERAGE=1 bash localPipeline.sh
