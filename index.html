@@ -38,11 +38,17 @@
       </div>
       <p id="video-status" class="video-status" role="status"></p>
       <form id="wrapped-form" class="wrapped-form">
-        <label for="github-username">GitHub username</label>
         <div class="wrapped-command">
-          <div class="wrapped-input">
-            <span aria-hidden="true">@</span>
-            <input id="github-username" name="username" type="text" value="marcelpetrick" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="live-progress">
+          <div class="wrapped-field">
+            <label for="github-username">GitHub username</label>
+            <div class="wrapped-input">
+              <span aria-hidden="true">@</span>
+              <input id="github-username" name="username" type="text" value="marcelpetrick" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="live-progress">
+            </div>
+          </div>
+          <div class="wrapped-field wrapped-year">
+            <label for="github-year">Year</label>
+            <input id="github-year" name="year" type="number" value="2026" min="2008" step="1" inputmode="numeric" required aria-describedby="live-progress">
           </div>
           <button type="submit" class="button primary">Generate Wrapped</button>
           <button id="live-cancel" type="button" class="button secondary" hidden>Cancel</button>

@@ -36,15 +36,19 @@ function resetMessage(resetAt) {
   return time.getTime() > Date.now() ? ' GitHub’s rate limit resets around ' + time.toLocaleTimeString() + '.' : '';
 }
 
-export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBundled }) {
+export function bindLiveSource({ validateDataset, onStart, onDataset, onBundled }) {
   const form = document.getElementById('wrapped-form');
   const input = document.getElementById('github-username');
+  const yearInput = document.getElementById('github-year');
   const progress = document.getElementById('live-progress');
   const budget = document.getElementById('live-budget');
   const cancelButton = document.getElementById('live-cancel');
   const refresh = document.getElementById('live-refresh');
   const clear = document.getElementById('live-clear');
   const bundledHandle = input.defaultValue.toLowerCase();
+  const bundledYear = Number(yearInput.defaultValue);
+  const currentYear = new Date().getUTCFullYear();
+  yearInput.max = currentYear;
   let active;
   let latest;
 
@@ -52,15 +56,18 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBu
     return input.value.trim().replace(/^@/, '').toLowerCase();
   }
 
-  function cacheKey(handle) {
+  function cacheKey(handle, year) {
     return year + ':' + handle;
   }
 
   function syncControls() {
     cancelButton.hidden = !active;
-    const cached = Boolean(readCache()[cacheKey(username())]);
-    const bundled = username() === bundledHandle;
-    refresh.hidden = bundled || Boolean(active) || (!cached && latest !== username());
+    const handle = username();
+    const year = yearInput.valueAsNumber;
+    const key = cacheKey(handle, year);
+    const cached = Boolean(readCache()[key]);
+    const bundled = handle === bundledHandle && year === bundledYear;
+    refresh.hidden = bundled || Boolean(active) || (!cached && latest !== key);
     clear.hidden = bundled || Boolean(active) || !cached;
   }
 
@@ -75,11 +82,11 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBu
   function display(value, fromCache) {
     const dataset = validateDataset(value);
     const handle = dataset.username.toLowerCase();
-    latest = handle;
+    latest = cacheKey(handle, dataset.year);
     if (username() === handle) input.value = dataset.username;
     onDataset(dataset);
     let status = fromCache ? 'Showing the saved result for @' : 'Showing browser results for @';
-    status += dataset.username + '.';
+    status += dataset.username + ' · ' + dataset.year + '.';
     if (dataset.coverage.status !== 'complete') status += ' Coverage is partial.';
     status += resetMessage(dataset.coverage.rateLimit?.resetAt);
     progress.textContent = status;
@@ -96,15 +103,16 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBu
       input.focus();
       return;
     }
-    if (!force && active?.handle === handle) return;
+    const year = yearInput.valueAsNumber;
+    const key = cacheKey(handle, year);
+    if (!force && active?.key === key) return;
     cancel();
-    if (handle === bundledHandle) {
+    if (handle === bundledHandle && year === bundledYear) {
       onBundled();
       budget.textContent = '0 API calls · Used the bundled snapshot';
       return;
     }
     onStart();
-    const key = cacheKey(handle);
     const saved = readCache()[key];
     if (!force && saved?.timestamp > Date.now() - freshness) {
       try {
@@ -122,8 +130,8 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBu
       progress.textContent = 'This browser could not start collection. Try again or import saved JSON.';
       return;
     }
-    active = { worker, handle };
-    progress.textContent = 'Checking GitHub for @' + handle + '…';
+    active = { worker, key };
+    progress.textContent = 'Checking GitHub for @' + handle + ' · ' + year + '…';
     syncControls();
 
     worker.addEventListener('message', ({ data }) => {
@@ -165,13 +173,14 @@ export function bindLiveSource({ year, validateDataset, onStart, onDataset, onBu
     start(false);
   });
   input.addEventListener('input', syncControls);
+  yearInput.addEventListener('input', syncControls);
   refresh.addEventListener('click', () => start(true));
   cancelButton.addEventListener('click', () => cancel('Collection cancelled.'));
   clear.addEventListener('click', () => {
     const cache = readCache();
-    delete cache[cacheKey(username())];
+    delete cache[cacheKey(username(), yearInput.valueAsNumber)];
     writeCache(cache);
-    progress.textContent = 'Removed the saved browser result for @' + username() + '.';
+    progress.textContent = 'Removed the saved browser result for @' + username() + ' · ' + yearInput.value + '.';
     syncControls();
   });
   syncControls();

@@ -68,8 +68,11 @@ button { color: inherit; }
 .video-status { color: var(--muted); font-size: 13px; margin: 8px 0 0; text-align: right; }
 .video-status:empty { display: none; }
 .wrapped-form { display: grid; justify-items: start; gap: 6px; margin-top: 21px; }
-.wrapped-form > label { color: var(--muted); font-size: 13px; font-weight: 650; }
+.wrapped-field { display: grid; gap: 5px; }
+.wrapped-field label { color: var(--muted); font-size: 13px; font-weight: 650; }
 .wrapped-command, .wrapped-cache { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wrapped-command { align-items: end; }
+.wrapped-year input[type="number"] { width: 90px; min-height: 41px; border-radius: 9px; }
 .wrapped-input {
   display: flex;
   align-items: center;

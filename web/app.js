@@ -6,7 +6,6 @@ import { createTimelineVideo } from './video.js';
 import { bindLiveSource } from './live-source.js';
 
 const byId = id => document.getElementById(id);
-const wrappedYear = 2026;
 const number = new Intl.NumberFormat();
 const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const mobile = matchMedia('(max-width: 640px)');
@@ -363,7 +362,6 @@ function preview() {
 }
 
 const liveSource = bindLiveSource({
-  year: wrappedYear,
   validateDataset,
   onBundled: () => load('real'),
   onStart() {
@@ -380,7 +378,7 @@ const liveSource = bindLiveSource({
       option = new Option('', 'live');
       select.add(option);
     }
-    option.textContent = 'Browser · @' + value.username;
+    option.textContent = 'Browser · @' + value.username + ' · ' + value.year;
     cached.set('live', value);
     displayDataset(value);
     displayedSource = 'live';

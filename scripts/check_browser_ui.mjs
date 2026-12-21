@@ -78,7 +78,11 @@ async function see(page, selector, text) {
 
 async function collectRoute(route) {
   const address = new URL(route.request().url());
-  const repository = { id: 1, name: 'night-garden', full_name: 'fixture-user/night-garden', stargazers_count: 21, forks_count: 3 };
+  const isBundledHandle = address.pathname.includes('/marcelpetrick')
+    || address.searchParams.get('q')?.includes('author:marcelpetrick');
+  const login = isBundledHandle ? 'marcelpetrick' : 'fixture-user';
+  const id = isBundledHandle ? 22 : 20;
+  const repository = { id, name: 'night-garden', full_name: login + '/night-garden', stargazers_count: 21, forks_count: 3 };
   if (address.pathname === '/users/limited-user') {
     await route.fulfill({
       status: 403,
@@ -94,28 +98,32 @@ async function collectRoute(route) {
     await route.fulfill({ status: 404, json: { message: 'Not Found' } });
     return;
   }
-  if (address.pathname === '/users/fixture-user') {
+  if (address.pathname === '/users/' + login) {
     await route.fulfill({
       headers: { 'Access-Control-Expose-Headers': 'X-RateLimit-Remaining', 'X-RateLimit-Remaining': '17' },
-      json: { id: 20, login: 'fixture-user', type: 'User' },
+      json: { id, login, type: 'User' },
     });
     return;
   }
-  if (address.pathname === '/users/fixture-user/repos') {
+  if (address.pathname === '/users/' + login + '/repos') {
     await route.fulfill({ json: [repository] });
     return;
   }
-  const commits = ['2026-01-02T10:00:00Z', '2026-01-03T10:00:00Z', '2026-01-07T10:00:00Z'].map((date, index) => ({
+  const year = (address.searchParams.get('q')?.match(/author-date:(\d{4})-/)?.[1]
+    ?? address.searchParams.get('since')?.slice(0, 4));
+  assert.ok(['2025', '2026'].includes(year), 'The selected year bounds the request');
+  const days = year === '2025' ? ['01-02', '01-09'] : ['01-02', '01-03', '01-07'];
+  const commits = days.map((day, index) => ({
     sha: String(index).repeat(40),
-    author: { id: 20, login: 'fixture-user' },
-    commit: { author: { date }, message: 'Improve garden notes' },
+    author: { id, login },
+    commit: { author: { date: year + '-' + day + 'T10:00:00Z' }, message: 'Improve garden notes' },
     repository,
   }));
   if (address.pathname === '/search/commits') {
     await route.fulfill({ json: { total_count: commits.length, incomplete_results: false, items: commits } });
     return;
   }
-  assert.equal(address.pathname, '/repos/fixture-user/night-garden/commits');
+  assert.equal(address.pathname, '/repos/' + login + '/night-garden/commits');
   await route.fulfill({ json: commits });
 }
 
@@ -239,9 +247,20 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await page.goto(origin + '/github-wrapped/');
     await see(page, '#stat-commits', '7,237');
     assert.equal(await page.locator('#github-username').inputValue(), 'marcelpetrick');
+    const year = page.locator('#github-year');
+    assert.equal(await year.inputValue(), '2026');
     assert.deepEqual(realSnapshotRequests, []);
     assert.equal(requests, 0);
-    await page.getByRole('button', { name: 'Generate Wrapped' }).click();
+    const generate = page.getByRole('button', { name: 'Generate Wrapped' });
+    await year.fill('2007');
+    await generate.click();
+    assert.equal(await year.evaluate(input => input.validity.rangeUnderflow), true);
+    await year.fill(String(new Date().getUTCFullYear() + 1));
+    await generate.click();
+    assert.equal(await year.evaluate(input => input.validity.rangeOverflow), true);
+    assert.equal(requests, 0);
+    await year.fill('2026');
+    await generate.click();
     assert.equal(requests, 0);
     await see(page, '#live-budget', '0 API calls');
 
@@ -382,7 +401,9 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await page.locator('#copy-post').click();
     await see(page, '#export-status', 'Post text copied');
     await importSnapshot(page, JSON.parse(snapshots.real.toString()));
-    assert.ok(await page.locator('#export-dialog').isHidden());
+    await page.locator('#export-dialog').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.getElementById('dataset-source').value === 'imported'
+      && !document.getElementById('import').files.length);
     await page.locator('#import').dispatchEvent('change');
     assert.equal(await page.locator('#dataset-source').inputValue(), 'imported');
     await page.setViewportSize({ width: 640, height: 820 });
@@ -445,7 +466,6 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     assert.equal(await page.locator('#dataset-source').inputValue(), 'real');
     assert.equal(await page.locator('#source-status').textContent(), '');
     const username = page.locator('#github-username');
-    const generate = page.getByRole('button', { name: 'Generate Wrapped' });
     await username.fill('invalid..name');
     await generate.click();
     await see(page, '#live-progress', 'Enter a GitHub username');
@@ -467,6 +487,61 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await see(page, '#live-progress', 'saved result');
     await see(page, '#live-budget', '0 API calls');
     assert.equal(requests, previousRequests);
+
+    await year.fill('2025');
+    await generate.click();
+    await see(page, '#live-progress', 'Showing browser results');
+    assert.equal(await page.locator('#stat-commits').textContent(), '2');
+    assert.equal(await page.locator('#year').textContent(), '2025');
+    assert.equal(requests, previousRequests + 4);
+    await year.fill('2026');
+    await generate.click();
+    await see(page, '#live-progress', 'saved result');
+    assert.equal(await page.locator('#stat-commits').textContent(), '3');
+    assert.equal(await page.locator('#year').textContent(), '2026');
+    assert.equal(requests, previousRequests + 4);
+    await year.fill('2025');
+    await generate.click();
+    await see(page, '#live-progress', 'saved result');
+    assert.equal(await page.locator('#stat-commits').textContent(), '2');
+    assert.equal(requests, previousRequests + 4);
+
+    await username.fill('marcelpetrick');
+    await generate.click();
+    await see(page, '#live-progress', 'Showing browser results for @marcelpetrick');
+    assert.equal(await page.locator('#year').textContent(), '2025');
+    assert.equal(await page.locator('#stat-commits').textContent(), '2');
+    assert.equal(requests, previousRequests + 8);
+    await year.fill('2026');
+    await generate.click();
+    await see(page, '#stat-commits', '7,237');
+    await see(page, '#live-budget', '0 API calls');
+    assert.equal(requests, previousRequests + 8);
+    await username.fill('fixture-user');
+    await generate.click();
+    await see(page, '#live-progress', 'saved result');
+    assert.equal(await page.locator('#stat-commits').textContent(), '3');
+
+    const priorScanWaiting = Promise.withResolvers();
+    const resumePriorScan = Promise.withResolvers();
+    const searchRoute = '**/search/commits?*';
+    await context.route(searchRoute, async route => {
+      assert.match(new URL(route.request().url()).searchParams.get('q'), /author-date:2025-/);
+      priorScanWaiting.resolve();
+      await resumePriorScan.promise;
+      await collectRoute(route).catch(() => {});
+    });
+    await year.fill('2025');
+    await page.locator('#live-refresh').click();
+    await priorScanWaiting.promise;
+    await year.fill('2026');
+    await generate.click();
+    await see(page, '#live-progress', 'saved result');
+    resumePriorScan.resolve();
+    await context.unroute(searchRoute);
+    assert.equal(await page.locator('#year').textContent(), '2026');
+    assert.equal(await page.locator('#stat-commits').textContent(), '3');
+
     await page.locator('#live-clear').click();
     await see(page, '#live-progress', 'Removed');
     await page.locator('#live-refresh').click();

@@ -35,3 +35,9 @@ The three architecture Mermaid diagrams rendered with Mermaid CLI 12.2.0. The ro
 [GitHub Wrapped v0.1.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.1.0) points to `a328cb6`. The [Pages run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50836310870) and [tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50836607761) passed. The hosted runner measured 2,208 of 2,208 lines and 1,038 of 1,038 branches. Its Chromium run mapped one more branch than the local run and covered it.
 
 The published assets include the static site archive, `SHA256SUMS`, and the generated changelog. The downloaded archive matched its checksum. On the public Pages site, first load made zero separate snapshot requests. Submitting `marcelpetrick` made zero API calls. Generating `octocat` displayed the scan countdown and final call count, and resubmitting reused the saved result.
+
+## Release 0.2.0
+
+The dependency audit confirmed that all 10 Python package pins, eight npm lockfile resolutions, seven GitHub Actions, and Node.js 26.15.1 match their stable upstream versions. The CI Python runtime advances to 3.15.3. The strict pipeline passed locally on those exact runtimes with 2,215 of 2,215 lines and 1,039 of 1,039 branches covered.
+
+The year field defaults to 2026 and accepts years from 2008 through the current UTC year. The browser checks cover historical API date windows, invalid years, per-year caching, cancellation when a newer selection supersedes a request, and the zero-call bundled pair. The repository About now describes the live recap as a victory lap for commits, with topics for the GitHub API and commit history.

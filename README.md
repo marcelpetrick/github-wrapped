@@ -11,7 +11,7 @@ GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-w
 
 ![The Nightfall chart showing marcelpetrick’s partial public 2026 activity](docs/screenshots/editorial.webp)
 
-Open the [live site](https://marcelpetrick.github.io/github-wrapped/). The default snapshot is embedded in the page and opens with zero GitHub API calls. Enter another public GitHub username and select **Generate Wrapped** to fetch and process that account’s 2026 public activity. The form counts the API calls and the remaining scan budget. Large accounts may run into GitHub's anonymous request limits. The page labels partial coverage and keeps the bundled snapshot in the dataset menu.
+Open the [live site](https://marcelpetrick.github.io/github-wrapped/). The form starts with `marcelpetrick` and `2026`. That bundled snapshot opens with zero GitHub API calls. Change the username, the year, or both, then select **Generate Wrapped**. Years from 2008 through the current UTC year are accepted. The form counts API calls and the remaining scan budget. The page labels partial coverage and keeps the bundled snapshot in the dataset menu.
 
 ## Run the local prototype
 
@@ -33,7 +33,7 @@ Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and d
 6. Choose **PNG export** or **Share Wrapped**. Pick **Social card** or **Chart only**, then **Download PNG**. **Share image** uses your device's share menu where available and downloads the PNG otherwise.
 7. To keep the dataset for later, choose **Save JSON**. Reopen it with **Import JSON**.
 
-Generated snapshots are saved in the current browser for reuse. Use **Fetch fresh data** to collect again, or **Clear saved result** to remove a saved snapshot for that handle. The chart and exports use the dataset currently selected.
+Generated snapshots are saved by username and year in the current browser. Use **Fetch fresh data** to collect again, or **Clear saved result** to remove the selected pair. The chart and exports use the dataset currently displayed.
 
 ## Export a video
 
