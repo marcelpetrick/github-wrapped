@@ -20,6 +20,8 @@ The worker uses at most 52 requests total, with ceilings of 10 search requests a
 
 The browser retains up to five normalized results. **Generate Wrapped** reuses a saved result for up to 24 hours. **Fetch fresh data** bypasses the saved result, and **Clear saved result** removes the entry for that handle. The bundled snapshot is always available from the dataset menu. Private activity and the GitHub profile contribution total are unavailable on generated results.
 
+The Pages build embeds the normalized default snapshot as JSON in `index.html`. Loading the page or submitting the default handle needs no separate snapshot request and makes zero GitHub API calls. For other handles, the form displays how many API calls have started and how many requests are left in the scan. GitHub's own quota is shown when its response supplies that information. Reopening cached results takes zero API calls.
+
 ## Verification
 
 Reviewed implementation commit `7af3c36` for source switching, cancellation, and partial-result handling. Source switches clear the prior collection message. The deployment pipeline verifies worker and module paths and runs six fixture checks for normalization, pagination and deduplication, capped search ranges, rate-limited results, request budgets, cancellation, and invalid or unknown users.

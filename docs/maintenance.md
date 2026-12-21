@@ -1,0 +1,31 @@
+# Maintenance and release record
+
+The default branch and release source are `main`. The branch was synchronized with the public repository at `300ddeb` before this maintenance cycle. The last Pages checks on that commit passed. The repository had no earlier published release.
+
+| Commit | Change and verification |
+|---|---|
+| `0ab2387` | Replaced the erroneous release badge with a working unreleased status. |
+| `300ddeb` | Added the [20 LinkedIn talking points](li_bulletpoints.md). |
+| `bbf4225` | Confirmed the source WebM was intact, reproduced the VLC crop, and verified the safer composition and recorder failure paths. |
+| `47964ab` | The staged build embeds the default data. Chromium verified zero data requests and zero API calls on default startup and submission. Another handle reaches the worker and receives call counts. |
+| `f2f9965` | Added deterministic collector tests and Chromium interaction tests. Coverage evidence comes from the actual application and collector rather than test or dependency code. |
+| `833a6e1` | Prepared the tag-triggered build, notes, checksums, and publishing workflow. |
+
+## Coverage
+
+Run `WRAPPED_STRICT_COVERAGE=1 bash localPipeline.sh`. The same command runs in the Pages and release workflows. The local strict run measured the following.
+
+| Scope | Lines | Branches |
+|---|---:|---:|
+| Browser UI and renderer, merged Chromium V8 entries | 1,547 / 1,547 | 735 / 735 |
+| Browser API collector and worker, Node.js coverage | 365 / 365 | 212 / 212 |
+| Python collector, coverage.py | 296 / 296 | 90 / 90 |
+| Combined | 2,208 / 2,208 | 1,037 / 1,037 |
+
+The gate compares covered counts with measured counts before rounding. It requires 100% measured lines and at least 99% measured branches. It measures the first-party runtime in `web/` and `collector/`. Build and reporting utilities, tests, dependencies, and generated outputs are outside those runtime metrics. The workflow retains machine-readable results and the Pages build exposes badge summaries. Mutation testing was skipped at the user's request.
+
+## Dependencies and documentation
+
+The dependency review checked the existing Python pins against PyPI and action versions against their stable GitHub releases. No existing pin needed an update. Added exact coverage.py, Playwright, and V8 coverage tool versions with a resolved npm lockfile. npm audit found zero vulnerabilities. Dependabot alerts were enabled and showed zero open alerts.
+
+The three architecture Mermaid diagrams rendered with Mermaid CLI 12.2.0. The root vision stays as the established product specification. The [deployment guide](deployment.md) describes the checked Pages build and release steps.

@@ -65,3 +65,9 @@ The first run's 4,357 was already the unfiltered snapshot total. It fetched 24 o
 The public calendar heading and the sum of its 365 displayed day counts both gave 9,307 contributions for 2026 on 18 December at 09:50 UTC. The calendar includes activity types beyond commits. The app preserves that published figure separately from collected, deduplicated public commits. [Public calendar](https://github.com/users/marcelpetrick/contributions?from=2026-01-01&to=2026-12-31) · [GitHub contribution criteria](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference)
 
 Commits `0960502` and `7721930` introduced separate metrics and the expanded data. The normalized repository totals add up to 7,237, and the encoded MP4's full chart frame shows both figures plus the cutoff.
+
+## Video safe area
+
+The reported VP8 WebM decoded as 1920×1080 with square pixels and retained the complete text. Center-cropping it to the player viewport at 1728×1080, a 96-pixel loss on each side, reproduced the clipped heading, total, and attribution. New 1080p video exports inset the content by 10% on both sides. A decoded frame from the refreshed sample MP4 retains those elements under the same crop.
+
+The original WebM did not report a duration in FFprobe. The separate local H.264 MP4 copy preserved the original recording and produced a complete frame when seeking to five seconds. The browser continues to prefer MP4 and uses its native WebM encoder on systems without MP4 support. The recorder now rejects interrupted captures, retries another supported MIME type if startup fails, and releases its tracks on cancellation and timeout.

@@ -4,15 +4,15 @@ The [public site](https://marcelpetrick.github.io/github-wrapped/) serves the bu
 
 ## Check the site locally
 
-Use Bash, Node.js, and Python 3 with `venv` and `pip`. GitHub Actions uses Node.js 26.15.1 and Python 3.14.10. The check script installs its pinned Python tools from PyPI in a temporary environment.
+Use Bash, Node.js with npm, and Python 3 with `venv` and `pip`. GitHub Actions uses Node.js 26.15.1 and Python 3.14.10. The check script installs pinned tools from PyPI and npm. Set `CHROMIUM_PATH` to use an existing Chromium. If Chromium is absent, the check installs Playwright's pinned Chromium headless shell.
 
 ```sh
-bash localPipeline.sh
+WRAPPED_STRICT_COVERAGE=1 bash localPipeline.sh
 ```
 
 The script exits at the first failed check. It checks Python lint and formatting, shell and JavaScript syntax, workflow YAML, UTF-8 and whitespace conventions, and the staged site's asset references and snapshot totals. The browser collector checks use deterministic API fixtures. A successful run prints the path to a fresh `.local/pages.*` directory. Pass that path to `python3 -m http.server 8765 --directory` to preview the staged site locally.
 
-The artifact includes `index.html`, browser files in `web/`, normalized snapshots in `data/`, and the committed MP4 in `media/`. Raw collection files, the command-line collector, and repository documentation stay outside the deployment.
+The artifact includes `index.html` with the embedded default snapshot, browser files in `web/`, normalized snapshots in `data/`, the committed MP4 in `media/`, the project license, and the coverage badge data. Raw collection files, the command-line collector, and repository documentation stay outside the Pages deployment.
 
 ## Deploy from main
 
@@ -21,3 +21,7 @@ The artifact includes `index.html`, browser files in `web/`, normalized snapshot
 3. Confirm **Deploy to GitHub Pages** succeeds. Open the deployment link and confirm that the chart loads at `/github-wrapped/`.
 
 Pull requests run the same checks, and pushes to other branches also run them. Deployment uses GitHub's built-in job credentials. Repository secrets are unnecessary. [GitHub Pages workflow guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+## Release a checked version
+
+Set the package version and its lockfile in a commit on `main`. Wait for the Pages checks on that commit. Tag the verified commit with the corresponding `vMAJOR.MINOR.PATCH` and push the tag. The [release workflow](../.github/workflows/release.yml) checks the tagged source again, packages the static site, and publishes the archive, SHA-256 checksums, and a changelog generated from Conventional Commits.

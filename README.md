@@ -4,12 +4,14 @@
 [![GitHub Pages](https://img.shields.io/website?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2F&label=GitHub%20Pages)](https://marcelpetrick.github.io/github-wrapped/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Release: unreleased](https://img.shields.io/badge/release-unreleased-lightgrey)](https://github.com/marcelpetrick/github-wrapped/releases)
+[![Line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2Fcoverage%2Flines.json)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
+[![Branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2Fcoverage%2Fbranches.json)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
 
 GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. It opens with [@marcelpetrick’s](https://github.com/marcelpetrick) bundled 2026 snapshot.
 
 ![The Nightfall chart showing marcelpetrick’s partial public 2026 activity](docs/screenshots/editorial.webp)
 
-Open the [live site](https://marcelpetrick.github.io/github-wrapped/), enter a public GitHub username, and select **Generate Wrapped**. The browser fetches and processes its 2026 public activity without a login. Large accounts may run into GitHub's anonymous request limits. The page labels partial coverage and keeps the bundled snapshot in the dataset menu.
+Open the [live site](https://marcelpetrick.github.io/github-wrapped/). The default snapshot is embedded in the page and opens with zero GitHub API calls. Enter another public GitHub username and select **Generate Wrapped** to fetch and process that account’s 2026 public activity. The form counts the API calls and the remaining scan budget. Large accounts may run into GitHub's anonymous request limits. The page labels partial coverage and keeps the bundled snapshot in the dataset menu.
 
 ## Run the local prototype
 
