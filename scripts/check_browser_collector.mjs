@@ -337,3 +337,82 @@ test('propagates cancellation and unexpected callback failures during discovery'
   await assert.rejects(collectGitHub(login, year, { fetcher: mock.fetcher, now, onProgress }), failure);
   assert.equal(mock.calls.length, 1);
 });
+
+test('uses the public API anonymously and preserves exact historical calendar coverage', async () => {
+  const calls = [];
+  const progress = [];
+  const fetcher = async (url, options) => {
+    assert.equal(options.credentials, 'omit');
+    assert.deepEqual(options.headers, { Accept: 'application/vnd.github+json' });
+    assert.ok(options.signal instanceof AbortSignal);
+    calls.push([url.pathname, Object.fromEntries(url.searchParams)]);
+    if (url.pathname === '/users/7') return Response.json({ login: '7', id: 7 }, {
+      headers: { 'X-RateLimit-Remaining': '41', 'X-RateLimit-Reset': '1770728400' },
+    });
+    if (url.pathname === '/users/7/repos') {
+      return Response.json([], { headers: { 'X-RateLimit-Remaining': ' ', 'X-RateLimit-Reset': 'bad' } });
+    }
+    assert.equal(url.pathname, '/search/commits');
+    return page([], 0);
+  };
+  const result = await collectGitHub(' @7 ', 2008, { fetcher, now, onProgress: item => progress.push(item) });
+  assert.deepEqual(calls, [
+    ['/users/7', {}],
+    ['/users/7/repos', { type: 'owner', sort: 'pushed', per_page: '100', page: '1' }],
+    ['/search/commits', { q: 'author:7 author-date:2008-01-01..2008-12-31', sort: 'author-date', order: 'asc', per_page: '100', page: '1' }],
+  ]);
+  assert.deepEqual(progress, [
+    { message: 'Checking @7…', bucket: 'core', requests: 1, requestBudget: 52, remaining: null, resetAt: null },
+    { message: 'Listing owned public repositories…', bucket: 'core', requests: 2, requestBudget: 52, remaining: 41, resetAt: new Date(1770728400000).toISOString() },
+    { message: 'Searching publicly indexed commits…', bucket: 'search', requests: 3, requestBudget: 52, remaining: null, resetAt: null },
+  ]);
+  assert.equal(result.collectedAt, now.toISOString());
+  assert.equal(result.year, 2008);
+  assert.deepEqual(result.weeks.at(-1), { start: '2008-12-29', end: '2008-12-31', status: 'partial', elapsedThrough: '2008-12-31' });
+  assert.deepEqual(result.coverage, {
+    status: 'partial', policy: 'browser-rest-v1',
+    summary: 'Observed 0 public commits in the browser snapshot. Collection uses public commit search and a limited scan of owned default branches. Other branches and activity GitHub cannot attribute may be missing.',
+    notices: [], observedCommitCount: 0, privateActivity: 'unavailable',
+    windowStart: '2008-01-01T00:00:00.000Z', windowEndExclusive: '2009-01-01T00:00:00.000Z',
+    observedThrough: '2008-12-31T23:59:59.999Z',
+    requestsMade: 3, requestBudget: 52, ownedListingComplete: true, ownedRepositoriesListed: 0,
+    histories: {}, attributionCounts: {}, search: { status: 'finished', requests: 1 }, rateLimit: null,
+  });
+});
+
+test('rejects forged attribution and keeps duplicate ownership deterministic', async () => {
+  const date = '2026-02-10T12:00:00Z';
+  const base = commit('a', date);
+  const own = { ...repository, id: 22, full_name: 'Fixture-User/week-tool', fork: false };
+  const outside = { ...repository, id: 23, full_name: 'aaa/week-tool', fork: false };
+  const trailer = 'Co-authored-by: Fixture <42+FiXtUrE-UsEr@users.noreply.github.com>';
+  const entries = [
+    { ...base, repository: outside },
+    { ...base, repository: own },
+    { ...base, repository: outside },
+    { ...commit('b', date), author: { login: 'FIXTURE-USER' }, repository: own },
+    { ...commit('c', date), author: { id: 42, login: 'renamed' }, repository: own },
+    { ...commit('d', date), author: { id: 41, login }, repository: own },
+    { ...commit('e', date, null), related: [], parents: [{}], committer: { id: 42, login }, repository: own },
+    { ...commit('f', date, null), parents: [{}, {}], committer: { id: 41, login }, repository: own },
+    ...[
+      ['0', 'Subject\r\n  \r\n' + trailer, true],
+      ['1', 'Subject\n\n' + trailer.replace('42+', '43+'), false],
+      ['2', 'Subject\n\n' + trailer.replace('FiXtUrE-UsEr', 'other'), false],
+      ['3', 'Subject\n\n' + trailer + '\n\nOther footer', false],
+      ['4', 'Subject\n\nQuote: ' + trailer, false],
+      ['5', 'Subject\n\n' + trailer + ' unsafe text', false],
+    ].map(([sha, message, valid]) => {
+      const row = commit(sha, date, null);
+      return { ...row, repository: own, commit: { ...row.commit, message: message + (valid ? '\r\nSigned-off-by: Fixture' : '') } };
+    }),
+  ];
+  const { fetcher } = mockGitHub(() => page(entries, entries.length));
+  const result = await collectGitHub(login, year, { fetcher, now });
+  assert.deepEqual(result.coverage.attributionCounts, { author: 3, 'co-author': 1 });
+  assert.deepEqual(result.repositories.map(({ id, total }) => [id, total]), [[22, 4]]);
+  const week = result.weeks.findIndex(item => item.start === '2026-02-09');
+  assert.deepEqual(result.weeks[week], { start: '2026-02-09', end: '2026-02-15', status: 'partial', elapsedThrough: '2026-02-10' });
+  assert.deepEqual(result.weeks[week + 1], { start: '2026-02-16', end: '2026-02-22', status: 'future', elapsedThrough: null });
+  assert.deepEqual(result.repositories[0].counts.slice(week - 1, week + 2), [0, 4, null]);
+});

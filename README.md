@@ -6,6 +6,7 @@
 [![Latest release](https://img.shields.io/github/v/release/marcelpetrick/github-wrapped?label=release)](https://github.com/marcelpetrick/github-wrapped/releases/latest)
 [![Line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2Fcoverage%2Flines.json)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
 [![Branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2Fcoverage%2Fbranches.json)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
+[![Mutation score](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Fgithub-wrapped%2Fcoverage%2Fmutation-score.json)](https://github.com/marcelpetrick/github-wrapped/actions/workflows/pages.yml)
 
 GitHub Wrapped turns a year of public GitHub commits into a shareable, week-by-week streamgraph. It shows when projects took off, went quiet, and came back. It opens with [@marcelpetrick’s](https://github.com/marcelpetrick) bundled 2026 snapshot.
 
@@ -55,6 +56,6 @@ In the app, choose **Import JSON** and open `.local/wrapped-2026.json`. This kee
 
 Run `bash localPipeline.sh` from the repository root to check and stage the same static files that GitHub Actions publishes. Pushes to `main` deploy to GitHub Pages after the checks pass. Pull requests run the checks without publishing. See the [deployment guide](docs/deployment.md) for prerequisites and the published file list.
 
-See the [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [requirements](docs/requirements.md).
+See the [plan](plan.md), [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [requirements](docs/requirements.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE).

@@ -1,16 +1,21 @@
 {
   "name": "github-wrapped",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
   "devDependencies": {
     "@bcoe/v8-coverage": "1.0.2",
+    "@stryker-mutator/core": "10.2.0",
+    "happy-dom": "21.0.4",
+    "linkedom": "0.18.15",
     "markdownlint-cli2": "0.25.0",
     "playwright-core": "1.66.1",
     "v8-to-istanbul": "9.3.0"
   },
   "overrides": {
-    "katex": "0.19.1"
+    "katex": "0.19.1",
+    "minimatch": "11.0.21",
+    "qs": "6.17.2"
   }
 }

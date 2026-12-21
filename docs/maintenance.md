@@ -43,3 +43,13 @@ The dependency audit confirmed that all 10 Python package pins, eight npm lockfi
 The year field defaults to 2026 and accepts years from 2008 through the current UTC year. The browser checks cover historical API date windows, invalid years, per-year caching, cancellation when a newer selection supersedes a request, and the zero-call bundled pair. The repository About now describes the live recap as a victory lap for commits, with topics for the GitHub API and commit history.
 
 Reviewed the runtime update in `2e128a7` and the year feature in `4bbde9d`. The [Pages run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50894001245) deployed the feature and measured 2,215 of 2,215 lines and 1,040 of 1,040 branches. The live browser generated `octocat` for 2025, reused the cached result, and returned to the bundled 2026 view. The [release workflow](https://github.com/marcelpetrick/github-wrapped/actions/runs/50894362679) builds the archive and checksums from the `v0.2.0` tag.
+
+## Release 0.3.0
+
+The documentation review in `d5687cf` aligned the vision and collection guides with the deployed site. The hosted architecture now shows the browser's saved results. Markdownlint checked the Markdown, the referenced media files opened, and Mermaid CLI 12.2.0 rendered all three editable diagrams.
+
+The dependency audit confirmed that the existing runtime and GitHub Actions pins matched their stable versions. The mutation checks pin StrykerJS 10.2.0 and mutmut 3.10.0. The npm lockfile pins patched KaTeX, minimatch, and qs versions through overrides while their parent packages still resolve affected versions. npm audit and GitHub Dependabot returned zero open alerts after the update.
+
+The mutation gate combines all eight JavaScript runtime modules and both Python collector modules. It counts only killed mutants in the numerator. The report lists any survivors, timeouts, and uncovered mutants separately. The chart and app tests use small DOM fixtures to run quickly. The full Chromium test still runs separately against the staged Pages site.
+
+The baseline Python run killed 913 of 1,383 generated mutants. Tests now assert that a forged co-author trailer, a single-parent commit, and a mismatched merge committer cannot claim someone else's activity. One equivalent survivor replaces the empty fallback for a missing message with a string that still cannot match a trailer. A surviving mutation around an unlinked merge committer was also noted during review. The [plan](../plan.md) tracks the release verification.

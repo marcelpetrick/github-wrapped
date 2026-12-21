@@ -38,10 +38,10 @@ jobs:
           WRAPPED_STRICT_COVERAGE: '1'
         run: ./localPipeline.sh
 
-      - name: Upload coverage evidence
+      - name: Upload coverage and mutation evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage
+          name: quality-evidence
           path: ${{ steps.site.outputs.coverage }}
           include-hidden-files: true
 

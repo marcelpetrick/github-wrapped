@@ -14,6 +14,7 @@ python="$check_env/bin/python"
 "$python" -m pip --disable-pip-version-check install --quiet -r scripts/check-requirements.txt
 
 bash -n localPipeline.sh
+bash -n scripts/check_mutations.sh
 "$python" -m ruff check collector scripts
 "$python" -m black --check collector scripts
 COVERAGE_FILE="$check_env/python-coverage" "$python" -m coverage run --branch --source=collector \
@@ -65,6 +66,8 @@ WRAPPED_V8_MODULE="$node_modules/v8-to-istanbul/index.js" \
     node scripts/report_browser_coverage.mjs "$check_env/browser-v8.json" "$reports" "$check_env/render-edges-v8.json"
 mkdir -p "$site/coverage"
 cp "$reports/lines.json" "$reports/branches.json" "$site/coverage/"
+bash scripts/check_mutations.sh "$check_env" "$node_modules" "$reports"
+cp "$reports/mutation-score.json" "$site/coverage/"
 
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then
     printf 'path=%s\n' "$site" >> "$GITHUB_OUTPUT"

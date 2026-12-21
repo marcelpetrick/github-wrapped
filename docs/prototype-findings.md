@@ -19,7 +19,7 @@ No collector, public site, export implementation or runtime validation has been 
 
 Open the three [concept views](ui-concepts.md#local-comparison) from the same fixture. Desktop Chromium captures show the three layouts; a narrower 430px capture informed the Editorial layout. The [real snapshot](screenshots/editorial.webp) shows the December outlier and the future-week band. The illustrative view's longer contiguous ribbons provide room for in-wave names. The real snapshot often needs the legend to name short ribbons.
 
-The public snapshot shows 4,357 recorded commits, 24 active repositories and 48 recorded active weeks. This run completed 24 of 108 discovered default-branch histories. The counts describe the saved subset. The visible total changes with chart filters while the recorded total for the selected range stays intact.
+The first public snapshot recorded 4,357 commits, 24 active repositories and 48 active weeks. That run completed 24 of 108 discovered default-branch histories. Chart filters changed the visible total and preserved the recorded total for the selected range. The later [expanded scan](#expanded-public-coverage) replaced the bundled data.
 
 The export offers a social card and a chart-only PNG. Chromium rendered the 2400×1254 social card in the [export preview](screenshots/export-preview.webp). Native file sharing depends on the device. Browser support beyond the local design environment, touch and assistive-technology behavior, anonymous private activity, broader history coverage, palette accessibility and production data collection remain open.
 
@@ -36,9 +36,9 @@ No test files, test runs, mutation testing, or coverage checks were added in thi
 
 ## Nightfall and insights iteration
 
-The [current desktop view](screenshots/editorial.webp) shows the stacked Nightfall design. Chromium rendered 23 chart labels for the 23 visible legend entries in the default public view. One-off annual activity remains filtered by the default two-commit minimum. The [updated export preview](screenshots/export-preview.webp) rendered at 2400×1254. For very dense imports, callouts can overlap when there is no free label slot. Fast-changing ribbons can also cross an in-wave label near a smoothed edge.
+The [desktop view](screenshots/editorial.webp) shows the stacked Nightfall design. During the first Nightfall iteration, Chromium rendered 23 chart labels for 23 visible legend entries. The default chart still uses a two-commit minimum for the year. The [export preview](screenshots/export-preview.webp) displays a 2400×1254 image. In dense imports, callouts can overlap after free label slots run out. Fast-changing ribbons can also cross a label near a smoothed edge.
 
-The original 4,357 attributed commits were replayed from the saved provenance to retain distinct UTC dates. Every prior repository and week count matched. The [insights view](screenshots/insights.webp) shows a 19-day observed streak, a 750-commit peak week, and 63 pauses for codingWithGPT. It lists QtScrobbler as the public counter leader among snapshot repositories, with 25 stars and 3 forks at collection.
+We replayed the original 4,357 attributed commits from the saved provenance to retain distinct UTC dates. Every prior repository and week count matched. At that stage, the insights showed a 19-day observed streak, a 750-commit peak week, and 63 pauses for codingWithGPT. QtScrobbler led public counters among snapshot repositories with 25 stars and 3 forks at collection. The [insights screenshot](screenshots/insights.webp) uses the later expanded snapshot.
 
 | Commit | Review evidence |
 |---|---|

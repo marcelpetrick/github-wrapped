@@ -54,7 +54,7 @@ Immersive chart with Apple Liquid Glass-inspired controls, optional translucent 
 
 ## Shared evaluation
 
-Build each as a local browser mockup with identical irregular fixture and controls. Compare chart legibility, time to generate/share, ease of finding advanced controls, label collisions, theme contrast, narrow-screen behavior, export fidelity and animation. Record screenshots and findings. No concept is approved yet; A is a proposed starting point, not a binding choice.
+The three local views use the same irregular fixture and chart controls. Editorial became the default after the first comparison. Studio and Glass remain available in the header. The [prototype findings](prototype-findings.md) record the legibility, label placement, and export observations.
 
 ## Local comparison
 
@@ -66,4 +66,4 @@ Open the [Editorial](http://127.0.0.1:8765/?data=mock), [Studio](http://127.0.0.
 | Studio | Compact headline and an open settings sidebar | Several controls are visible at once. The chart and wave labels have less horizontal space. | [Studio](screenshots/studio.webp) |
 | Glass | Violet stage, floating playback strip, and a settings sheet on desktop | Playback stands out. Opening the sheet covers part of the chart. | [Glass](screenshots/glass.webp) |
 
-The [real snapshot](screenshots/editorial.webp) has much more uneven activity than the fixture. The prototype opens that snapshot with square-root scaling so smaller recorded weeks remain visible. Exact counts remain available in the chart tooltips. Every visible repository gets an in-wave name or an anchored callout. The local prototype uses the saved account and offers JSON import. Username generation in the browser is Phase B.
+The [bundled snapshot](screenshots/editorial.webp) opens with square-root scaling to show smaller activity bursts. Exact counts remain available in the chart tooltips. Every visible repository gets an in-wave name or an anchored callout. The form generates a new public snapshot for a chosen username and year. JSON import is also available.

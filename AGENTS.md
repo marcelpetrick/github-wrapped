@@ -40,6 +40,8 @@ Release from a version tag through the pipeline, not from a developer machine. B
 
 Keep the requirements in version-controlled Markdown. Give each one a unique ID, its source, a priority, and a testable acceptance criterion. Resolve ambiguous or conflicting requirements before implementing them and record each assumption. Map every requirement to the unit, integration, end-to-end, or acceptance tests that verify it, and review the list whenever the scope changes.
 
+Use [plan.md](plan.md) for active milestones. Record verified release evidence and any deferred work in [docs/maintenance.md](docs/maintenance.md). Keep the [requirements](docs/requirements.md) and the [deployment guide](docs/deployment.md) aligned with the pipeline.
+
 Write unit tests for isolated behavior. Check important results, edge cases, and errors with small, repeatable inputs.
 
 Write integration tests for interactions across real module, process, or storage boundaries. Use controlled fixtures and verify the inputs, outputs, and failures on each side of the boundary.
@@ -53,6 +55,8 @@ Prefer repeatable automated checks. Start with the project’s declared list of 
 Run a GitHub Actions pipeline (.github/workflows/) on every push and pull request. Build the project and run lint and format checks for every language in the repository, including Markdown, shell scripts, YAML, and the workflow files themselves. Fail the pipeline on any finding.
 
 Run mutation testing on unit tests by deliberately changing behavior, including known return values. Report surviving mutations and investigate whether they expose missing assertions or equivalent behavior.
+
+GitHub Wrapped checks every production JavaScript module in `web/` with StrykerJS and both Python collector modules with mutmut. Combine killed and total mutants before comparing the score with the 80% floor. Count timeouts and untested mutants in the denominator. The local pipeline and the tagged release use the same gate.
 
 Require at least 99% executable-line coverage of project-owned production source. Exclude tests, dependencies, and generated outputs. Document and justify any further exclusions before enabling the gate. Join coverage from the required suites and compare executed lines divided by eligible lines without rounding. Fail below the minimum and pass at or above it. Treat the minimum as a floor: cover new code as completely as practical and justify each line left untested.
 
