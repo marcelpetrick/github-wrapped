@@ -29,3 +29,9 @@ The gate compares covered counts with measured counts before rounding. It requir
 The dependency review checked the existing Python pins against PyPI and action versions against their stable GitHub releases. No existing pin needed an update. Added exact coverage.py, Playwright, and V8 coverage tool versions with a resolved npm lockfile. npm audit found zero vulnerabilities. Dependabot alerts were enabled and showed zero open alerts.
 
 The three architecture Mermaid diagrams rendered with Mermaid CLI 12.2.0. The root vision stays as the established product specification. The [deployment guide](deployment.md) describes the checked Pages build and release steps.
+
+## Published result
+
+[GitHub Wrapped v0.1.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.1.0) points to `a328cb6`. The [Pages run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50836310870) and [tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50836607761) passed. The hosted runner measured 2,208 of 2,208 lines and 1,038 of 1,038 branches. Its Chromium run mapped one more branch than the local run and covered it.
+
+The published assets include the static site archive, `SHA256SUMS`, and the generated changelog. The downloaded archive matched its checksum. On the public Pages site, first load made zero separate snapshot requests. Submitting `marcelpetrick` made zero API calls. Generating `octocat` displayed the scan countdown and final call count, and resubmitting reused the saved result.
