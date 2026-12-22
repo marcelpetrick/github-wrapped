@@ -4,7 +4,14 @@ The [live site](https://marcelpetrick.github.io/github-wrapped/) opens instantly
 
 ## Current state
 
-GitHub Wrapped v0.3.0 was published on 21 December 2026 at 22:48 CET. The release checks measured 100% line coverage, 100% branch coverage, and an 84.12% mutation score. [Release v0.3.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.3.0) · [Verification record](docs/maintenance.md#release-030)
+GitHub Wrapped v0.4.0 was published on 22 December 2026 at 13:22 CET. The release checks measured 100% line coverage, 100% branch coverage, and an 84.20% mutation score. [Release v0.4.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.4.0) · [Verification record](docs/maintenance.md#release-040)
+
+## Completed for v0.4.0
+
+- [x] Add tooltips for page controls, select choices, summaries, and generated UI. [GW-15](docs/requirements.md)
+- [x] Add the top-right project and author links and the About disclosure. [GW-16](docs/requirements.md)
+- [x] Verify dependencies, security alerts, documentation, and coverage from a clean checkout. [Maintenance record](docs/maintenance.md#release-040)
+- [x] Verify the live deployment and the tagged archive, checksum, and changelog. [Pages run](https://github.com/marcelpetrick/github-wrapped/actions/runs/51052730464) · [Tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/51054537859)
 
 ## Completed for v0.3.0
 
