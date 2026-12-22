@@ -2,16 +2,18 @@
 
 The [live site](https://marcelpetrick.github.io/github-wrapped/) opens instantly with the bundled 2026 recap for `marcelpetrick`. Visitors can choose a username and year, generate public activity, and export the chart. The [requirements](docs/requirements.md) define the acceptance checks.
 
-## Maintenance release 0.3.0
+## Current state
+
+GitHub Wrapped v0.3.0 was published on 21 December 2026 at 22:48 CET. The release checks measured 100% line coverage, 100% branch coverage, and an 84.12% mutation score. [Release v0.3.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.3.0) · [Verification record](docs/maintenance.md#release-030)
+
+## Completed for v0.3.0
 
 - [x] Verify the existing release and the Pages deployment, then refresh repository About.
 - [x] Review all Markdown, links, screenshots, and architecture diagrams. Add Markdown lint to the local and hosted checks.
 - [x] Check pinned dependencies against their registries and review security alerts.
 - [x] Enforce 100% measured runtime lines, at least 99% measured branches, and an 80% mutation score. Record the results and investigate remaining mutations. [GW-14](docs/requirements.md)
 - [x] Run the same pipeline from a clean checkout and confirm the exact `main` commit deploys. [Pages run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50903243524)
-- [x] Push the checked `v0.3.0` tag to start publication. [Tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50905097147)
-
-The tagged run records the final release status. GitHub lists the site archive, changelog, and checksum file with the published release. [GitHub Releases](https://github.com/marcelpetrick/github-wrapped/releases)
+- [x] Publish the checked tag and verify the site archive against its SHA-256 checksum. Confirm that GitHub published the generated changelog and that the archive entry point matches the deployed site. [Tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/50905097147)
 
 ## Open product questions
 

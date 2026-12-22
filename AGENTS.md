@@ -40,7 +40,7 @@ Release from a version tag through the pipeline, not from a developer machine. B
 
 Keep the requirements in version-controlled Markdown. Give each one a unique ID, its source, a priority, and a testable acceptance criterion. Resolve ambiguous or conflicting requirements before implementing them and record each assumption. Map every requirement to the unit, integration, end-to-end, or acceptance tests that verify it, and review the list whenever the scope changes.
 
-Use [plan.md](plan.md) for active milestones. Record verified release evidence and any deferred work in [docs/maintenance.md](docs/maintenance.md). Keep the [requirements](docs/requirements.md) and the [deployment guide](docs/deployment.md) aligned with the pipeline.
+Use [plan.md](plan.md) for the current release and open milestones. Record the exact source commit, hosted run, downloaded asset checks, and any review findings in [docs/maintenance.md](docs/maintenance.md). Update the plan after verifying publication. Keep the [requirements](docs/requirements.md) and the [deployment guide](docs/deployment.md) aligned with the pipeline.
 
 Write unit tests for isolated behavior. Check important results, edge cases, and errors with small, repeatable inputs.
 
