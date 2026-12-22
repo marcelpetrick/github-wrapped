@@ -56,6 +56,6 @@ In the app, choose **Import JSON** and open `.local/wrapped-2026.json`. This kee
 
 Run `bash localPipeline.sh` from the repository root to check and stage the same static files that GitHub Actions publishes. Pushes to `main` deploy to GitHub Pages after the checks pass. Pull requests run the checks without publishing. See the [deployment guide](docs/deployment.md) for prerequisites and the published file list.
 
-See the [plan](plan.md), [project vision](vision.md), [design comparison](docs/ui-concepts.md), and [requirements](docs/requirements.md).
+See the [plan](plan.md), [project vision](docs/vision.md), [design comparison](docs/ui-concepts.md), and [requirements](docs/requirements.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE).

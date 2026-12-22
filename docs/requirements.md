@@ -2,7 +2,7 @@
 
 | ID | Source | Priority | Observable acceptance | Implementation and evidence |
 |---|---|---|---|---|
-| GW-01 | User request and vision §§1–2 | Required | The repository describes the product, its local entry point and the design alternatives. | [README](../README.md), [vision](../vision.md), [UI concepts](ui-concepts.md) |
+| GW-01 | User request and vision §§1–2 | Required | The repository describes the product, its local entry point and the design alternatives. | [README](../README.md), [vision](vision.md), [UI concepts](ui-concepts.md) |
 | GW-02 | User request and vision §§3–4, 8 | Required | An anonymous collector produces a saved 2026 snapshot for `marcelpetrick`, with 53 clipped weeks, observed counts, explicit future weeks, and coverage details. When a published GitHub profile total is available, show it separately. Changing chart filters leaves both full-snapshot totals intact. | [Collector](../collector/collect.py), [snapshot](../data/real.json), [collection evidence](research.md) |
 | GW-03 | User request and vision §§5–6 | Required | The three layouts display the same dataset. Weekly limits, scales, highlighting, and playback leave the saved counts intact and issue no GitHub requests. | [App](../web/app.js), [chart](../web/chart.js), [design comparison](ui-concepts.md) |
 | GW-04 | Vision §7 | Prototype | Preview a branded social card or chart-only image. Save a PNG or use file sharing where the browser supports it. | [Export renderer](../web/export.js), [findings](prototype-findings.md) |

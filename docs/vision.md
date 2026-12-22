@@ -6,13 +6,13 @@
 **Initial year:** 2026  
 **Live site:** [GitHub Wrapped](https://marcelpetrick.github.io/github-wrapped/)
 
-This vision records the original design goals and the decisions that carried into the hosted app. See the [requirements](docs/requirements.md) for current acceptance checks and the [research log](docs/research.md) for open coverage questions.
+This vision records the original design goals and the decisions that carried into the hosted app. See the [requirements](requirements.md) for current acceptance checks and the [research log](research.md) for open coverage questions.
 
 ## 1. Product vision
 
 Build a visually exceptional, shareable annual retrospective of a developer's GitHub activity, inspired by Spotify Wrapped. Show how attention shifted between personal software projects, including launches, intense development bursts, overlapping projects, genuine quiet periods and later revivals. Commit volume is a proxy for activity, not time spent, productivity, quality or impact.
 
-The centerpiece is an organic, left-to-right weekly streamgraph with pale, muted, semi-transparent colored waves and repository names inside sufficiently large areas. The approved visual reference is [docs/approved-mockup.png](docs/approved-mockup.png). Treat it as aesthetic inspiration, not a source of data or exact layout requirements. The graph must not resemble evenly spaced Gaussian hills: real bursts, sharp changes and zero-activity intervals matter. A progressive animation should reward watching the year unfold, while a static view remains useful for inspection and sharing.
+The centerpiece is an organic, left-to-right weekly streamgraph with pale, muted, semi-transparent colored waves and repository names inside sufficiently large areas. See the [approved visual reference](approved-mockup.png). Treat it as aesthetic inspiration, not a source of data or exact layout requirements. The graph must not resemble evenly spaced Gaussian hills: real bursts, sharp changes and zero-activity intervals matter. A progressive animation should reward watching the year unfold, while a static view remains useful for inspection and sharing.
 
 ## 2. Delivery phases and priorities
 
@@ -20,7 +20,7 @@ The centerpiece is an organic, left-to-right weekly streamgraph with pale, muted
 
 - Work locally; no public deployment required. A local Python collector is a suitable starting point, with a browser-based HTML/CSS/JavaScript visualization (D3 is a candidate). A simple static-file server is acceptable for local development.
 - Collect actual public activity for `marcelpetrick` in 2026, preserve the raw results, and generate normalized JSON. An agent with GitHub access can implement the collection; do not make a credential a product requirement. Use anonymous public access as the baseline even locally.
-- Research and compare three distinct UI concepts before committing to one; see [docs/ui-concepts.md](docs/ui-concepts.md). Create actual browser mockups for evaluation. Use mock data with irregular activity and real data for validation.
+- Research and compare three distinct UI concepts before committing to one; see [UI concepts](ui-concepts.md). Create actual browser mockups for evaluation. Use mock data with irregular activity and real data for validation.
 - Iterate quickly on functionality, appearance, controls, animation and exports. Keep collection, processing and presentation independent. Load a saved dataset without network access; never refetch when changing appearance.
 - Do not impose comprehensive unit testing, coverage targets, CI/CD or production-hardening gates during this exploratory phase. Add targeted tests when tricky calculations or failures warrant them. Keep code readable, modular and maintainable; avoid premature abstractions. Manually verify important data and UI behavior.
 
@@ -80,7 +80,7 @@ Accept the anonymous GitHub REST API primary limit (normally 60 requests/hour/IP
 
 ## 9. Research and repository documentation
 
-All research, UI concepts, experiments, decisions and known limitations must be recorded as Markdown in `docs/` and committed to the project repository. Maintain [research.md](docs/research.md), [ui-concepts.md](docs/ui-concepts.md), [decisions.md](docs/decisions.md), and [prototype-findings.md](docs/prototype-findings.md). Record sources, dates, reproducible experiments, observed results and unresolved questions. Distinguish verified facts from hypotheses. Update documentation alongside relevant implementation changes; keep it lightweight during prototyping. Preserve the approved visual reference. Keep commits focused and run the [deployment checks](docs/deployment.md) for hosted changes.
+All research, UI concepts, experiments, decisions and known limitations must be recorded as Markdown in `docs/` and committed to the project repository. Maintain [research.md](research.md), [ui-concepts.md](ui-concepts.md), [decisions.md](decisions.md), and [prototype-findings.md](prototype-findings.md). Record sources, dates, reproducible experiments, observed results and unresolved questions. Distinguish verified facts from hypotheses. Update documentation alongside relevant implementation changes; keep it lightweight during prototyping. Preserve the approved visual reference. Keep commits focused and run the [deployment checks](deployment.md) for hosted changes.
 
 ## 10. Agent execution order and acceptance
 
@@ -100,4 +100,4 @@ Success means a beautiful, understandable, reproducible weekly chart with honest
 - Improve layout and label placement for dense snapshots, and explore language coloring.
 - Evaluate further activity statistics, SVG and GIF exports, and naming.
 
-The hosted and local app both collect public data without a login, token, or application server. The [browser collection guide](docs/browser-collection.md) documents the request budget and cache.
+The hosted and local app both collect public data without a login, token, or application server. The [browser collection guide](browser-collection.md) documents the request budget and cache.

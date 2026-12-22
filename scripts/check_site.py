@@ -95,7 +95,7 @@ def main():
         "package-lock.json",
         "localPipeline.sh",
         "README.md",
-        "vision.md",
+        "plan.md",
         "docs/**/*.md",
         "web/*.js",
         "web/*.css",
