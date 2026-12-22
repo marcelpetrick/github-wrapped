@@ -11,8 +11,9 @@ function element(tag, text, className) {
   return node;
 }
 
-function card(title, value, detail) {
+function card(title, value, detail, tooltip) {
   const article = element('article', undefined, 'insight-card');
+  article.title = tooltip;
   article.append(
     element('h3', title),
     element('p', value, 'insight-value'),
@@ -71,6 +72,7 @@ function countPauses(days) {
 
 function mostActive(repositories) {
   const article = element('article', undefined, 'insight-card insight-card-wide');
+  article.title = 'Ranks up to five repositories by recorded commits in the selected year.';
   article.append(element('h3', 'Most active repositories'));
   const ranked = repositories.filter(repository => repository.total > 0)
     .sort((a, b) => b.total - a.total || compareRepositories(a, b))
@@ -82,9 +84,8 @@ function mostActive(repositories) {
   const list = element('ol', undefined, 'insight-ranking');
   for (const repository of ranked) {
     const row = element('li');
-    const name = element('span', repository.name);
-    name.title = repository.fullName;
-    row.append(name, element('strong', number.format(repository.total)));
+    row.title = repository.fullName + ' · Recorded commit count for the selected year.';
+    row.append(element('span', repository.name), element('strong', number.format(repository.total)));
     list.append(row);
   }
   article.append(list, element('p', 'Recorded commits in the year', 'insight-detail'));
@@ -94,10 +95,11 @@ function mostActive(repositories) {
 function mostPopular(repositories, field, title, unit) {
   const ranked = repositories.filter(repository => Number.isSafeInteger(repository[field]) && repository[field] >= 0)
     .sort((a, b) => b[field] - a[field] || compareRepositories(a, b));
-  if (!ranked.length) return card(title, 'Unavailable', 'This snapshot has no public repository totals.');
+  const tooltip = 'The repository in this snapshot with the most public ' + unit + 's at the time of collection.';
+  if (!ranked.length) return card(title, 'Unavailable', 'This snapshot has no public repository totals.', tooltip);
   const leader = ranked[0];
   const count = leader[field];
-  return card(title, leader.name, number.format(count) + ' public ' + (count === 1 ? unit : unit + 's') + ' at collection');
+  return card(title, leader.name, number.format(count) + ' public ' + (count === 1 ? unit : unit + 's') + ' at collection', tooltip);
 }
 
 function busiestWeek(dataset) {
@@ -110,9 +112,10 @@ function busiestWeek(dataset) {
       peakWeek = week;
     }
   }
-  if (!peakWeek) return card('Busiest recorded week', 'No activity', 'No commits recorded in this snapshot.');
+  const tooltip = 'The week with the highest number of recorded commits across all repositories in this snapshot.';
+  if (!peakWeek) return card('Busiest recorded week', 'No activity', 'No commits recorded in this snapshot.', tooltip);
   const range = dateRange(parseDay(peakWeek.start), parseDay(peakWeek.end));
-  return card('Busiest recorded week', number.format(peak) + ' commits', range);
+  return card('Busiest recorded week', number.format(peak) + ' commits', range, tooltip);
 }
 
 export function renderInsights(root, dataset) {
@@ -122,21 +125,25 @@ export function renderInsights(root, dataset) {
   })).filter(row => row.days.length);
   const days = [...new Set(dailyRows.flatMap(row => row.days))].sort((a, b) => a - b);
   const streak = days.length ? longestStreak(days) : null;
+  const streakTooltip = 'The longest run of days with at least one recorded commit per day across all repositories. Days use UTC.';
   const streakCard = streak
-    ? card('Longest observed streak', number.format(streak.length) + (streak.length === 1 ? ' day' : ' days'), dateRange(streak.first, streak.last))
-    : card('Longest observed streak', 'Unavailable', 'This snapshot has no daily commit dates.');
+    ? card('Longest observed streak', number.format(streak.length) + (streak.length === 1 ? ' day' : ' days'),
+      dateRange(streak.first, streak.last), streakTooltip)
+    : card('Longest observed streak', 'Unavailable', 'This snapshot has no daily commit dates.', streakTooltip);
 
   const rankedPauses = dailyRows.map(({ repository, days }) => ({ repository, ...countPauses(days) }))
     .filter(row => row.count > 0)
     .sort((a, b) => b.count - a.count || b.longest - a.longest || compareRepositories(a.repository, b.repository));
   const leader = rankedPauses[0];
-  let pauseCard = card('Most observed pauses', 'Unavailable', 'This snapshot has no daily commit dates.');
+  const pauseTooltip = 'The repository with the most gaps between recorded active days. A pause is a gap of at least one full day.';
+  let pauseCard = card('Most observed pauses', 'Unavailable', 'This snapshot has no daily commit dates.', pauseTooltip);
   if (leader) {
     const pauses = number.format(leader.count) + (leader.count === 1 ? ' pause' : ' pauses');
     const gap = number.format(leader.longest) + (leader.longest === 1 ? ' day' : ' days');
-    pauseCard = card('Most observed pauses', leader.repository.name, pauses + ' between active days. Longest gap ' + gap + '.');
+    pauseCard = card('Most observed pauses', leader.repository.name, pauses + ' between active days. Longest gap ' + gap + '.', pauseTooltip);
   } else if (days.length) {
-    pauseCard = card('Most observed pauses', 'None recorded', 'A pause is a gap of at least one full day between recorded active days in a repository.');
+    pauseCard = card('Most observed pauses', 'None recorded',
+      'A pause is a gap of at least one full day between recorded active days in a repository.', pauseTooltip);
   }
 
   const grid = element('div', undefined, 'insights-grid');
@@ -151,5 +158,7 @@ export function renderInsights(root, dataset) {
   let note = 'Activity uses recorded commits in UTC. A pause is a gap of at least one full day between recorded active days in a repository. Stars and forks are public totals for repositories in the snapshot.';
   if (dataset.kind === 'mock') note = 'These insights use illustrative activity. Daily dates and public repository totals are unavailable in the sample.';
   else if (dataset.coverage.status !== 'complete') note += ' Partial coverage can change streaks, pauses, and rankings.';
-  root.replaceChildren(grid, element('p', note, 'insight-note'));
+  const insightNote = element('p', note, 'insight-note');
+  insightNote.title = 'Explains how this snapshot’s activity and coverage affect the insights.';
+  root.replaceChildren(grid, insightNote);
 }

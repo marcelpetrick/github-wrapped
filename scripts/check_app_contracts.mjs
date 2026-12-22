@@ -149,6 +149,12 @@ assert.match(read('subtitle'), /@marcelpetrick’s public/);
 assert.equal(document.body.dataset.concept, 'studio');
 assert.equal(node('palette').value, 'aurora');
 assert.equal(node('layout').value, 'centered');
+node('speed').value = '2';
+fire('speed', 'pointerenter');
+assert.match(node('speed').title, /twice the normal speed/);
+node('speed').value = '1';
+fire('speed', 'input');
+assert.match(node('speed').title, /at normal speed/);
 document.querySelector('[data-concept-choice="glass"]').click();
 assert.equal(document.body.dataset.concept, 'glass');
 assert.equal(node('settings').open, false);
@@ -307,13 +313,16 @@ globalThis.MediaRecorder = class extends EventTarget {
   }
 };
 window.HTMLCanvasElement.prototype.captureStream = () => ({ getTracks: () => [] });
+const renderTitle = node('render-video').title;
 clicks('render-video');
 await tick();
 assert.equal(read('render-video'), 'Cancel video');
+assert.match(node('render-video').title, /stop rendering/i);
 assert.match(read('video-status'), /Rendering the selected weeks/);
 clicks('render-video');
 await tick();
 assert.equal(read('video-status'), 'Video rendering cancelled.');
+assert.equal(node('render-video').title, renderTitle);
 if (callbacks.size) {
   frame(performance.now() + 50_000);
   await tick();

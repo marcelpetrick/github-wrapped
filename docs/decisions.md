@@ -33,3 +33,11 @@ Proposed, not confirmed: default top-N 6, UTC author timestamps, D3, editorial U
 
 - **GW-13** Reuse up to five normalized results in the same browser for 24 hours. Keys include the username and year. A fresh scan bypasses the selected entry, and clearing it leaves other results available.
 - **GW-08** Update the About description to invite visitors to give their commits a victory lap. It names both inputs, the public scope, and the animated waves, insights, PNGs, and videos the page provides without a login. Keep the existing Pages homepage and topics.
+
+## Page tooltips
+
+- **GW-15** The user asked for a tooltip on every option and UI item. Treat each distinct control, choice, and data readout as an item. A shared tooltip can describe a label and its control or a readout and its icon. A closed select shows help for its current choice on hover. Each option also carries tooltip text for platforms that display it in the open native menu. Use the existing chart inspection for week-specific values and provide explanations for generated items when they appear. Extend the [browser checks](../scripts/check_browser_ui.mjs) to exercise tooltip coverage through the built page.
+
+## Project and author notice
+
+- **GW-16** The user asked for a compact notice at the top right of the page. Put the tool's purpose, stack, and measured line coverage in the expanded notice alongside links to the GitHub project, author profile, and license. Use the existing pipeline's coverage scope, which combines the first-party JavaScript and Python runtime in `web/` and `collector/`. Verify the expanded content and links in the [browser checks](../scripts/check_browser_ui.mjs). See the [coverage evidence](maintenance.md#release-030).

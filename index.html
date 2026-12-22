@@ -12,52 +12,64 @@
 </head>
 <body data-concept="editorial">
   <header class="masthead">
-    <a class="brand" href="./"><span class="brand-symbol" aria-hidden="true">⌁</span> GitHub Wrapped</a>
+    <a class="brand" title="Return to the default GitHub Wrapped view." href="./"><span class="brand-symbol" aria-hidden="true">⌁</span> GitHub Wrapped</a>
     <div class="top-actions">
       <fieldset class="concepts">
         <legend class="sr-only">UI concept</legend>
-        <button type="button" data-concept-choice="editorial" aria-pressed="true">Editorial</button>
-        <button type="button" data-concept-choice="studio" aria-pressed="false">Studio</button>
-        <button type="button" data-concept-choice="glass" aria-pressed="false">Glass</button>
+        <button type="button" data-concept-choice="editorial" title="Use the Editorial layout with a large headline and a full-width chart." aria-pressed="true">Editorial</button>
+        <button type="button" data-concept-choice="studio" title="Use the compact Studio layout and open the chart settings." aria-pressed="false">Studio</button>
+        <button type="button" data-concept-choice="glass" title="Use the Glass layout with a centered headline and translucent panels." aria-pressed="false">Glass</button>
       </fieldset>
-      <button id="theme" class="theme" type="button" aria-label="Switch to light mode" title="Switch theme">☼</button>
+      <button id="theme" title="Switch the page and chart to light mode." class="theme" type="button" aria-label="Switch to light mode">☼</button>
+    </div>
+    <div class="project-meta" role="group" aria-label="Project information">
+      <a href="https://github.com/marcelpetrick/github-wrapped" title="Open the project repository on GitHub.">GitHub project</a>
+      <span>by <a href="https://github.com/marcelpetrick" title="Open Marcel Petrick’s GitHub profile.">@marcelpetrick</a></span>
+      <details class="project-about">
+        <summary title="Show what GitHub Wrapped does, its tech stack, and its license.">About</summary>
+        <div class="project-info">
+          <p>GitHub Wrapped turns a year of public GitHub commits into an interactive weekly chart you can share as an image or video.</p>
+          <p>Built with HTML, CSS, vanilla JavaScript, and a Python collector. Automated checks measure 100% first-party runtime line coverage.</p>
+          <p>Licensed under <a href="https://github.com/marcelpetrick/github-wrapped/blob/main/LICENSE" title="Read the project’s GNU General Public License.">GPL-3.0-or-later</a>.</p>
+        </div>
+      </details>
     </div>
   </header>
 
   <main>
     <section class="intro">
-      <p class="kicker"><span></span> <b id="year">2026</b> RECAP</p>
+      <p class="kicker" title="The year shown in the current snapshot."><span></span> <b id="year">2026</b> RECAP</p>
       <h1>Your year in <em>code.</em></h1>
       <div class="intro-line">
-        <p id="subtitle">A week-by-week view of <strong>@marcelpetrick</strong>’s public GitHub activity.</p>
+        <p id="subtitle" title="Identifies the account shown in the chart, or indicates that you are viewing illustrative data.">A week-by-week view of <strong>@marcelpetrick</strong>’s public GitHub activity.</p>
         <div class="intro-actions">
-          <button type="button" id="open-preview" class="button secondary">PNG export</button>
-          <button type="button" id="render-video" class="button secondary" disabled>Render video</button>
-          <button type="button" id="share" class="button primary"><span aria-hidden="true">↗</span> Share Wrapped</button>
+          <button type="button" id="open-preview" title="Preview the current chart as a PNG. Choose a composition and download the image." class="button secondary">PNG export</button>
+          <button type="button" id="render-video" title="Record and download an animation of the selected weeks using the current chart settings." class="button secondary" disabled>Render video</button>
+          <button type="button" id="share" title="Open the sharing preview to copy post text or share the PNG." class="button primary"><span aria-hidden="true">↗</span> Share Wrapped</button>
         </div>
       </div>
-      <p id="video-status" class="video-status" role="status"></p>
+      <p id="video-status" title="Shows whether video recording is in progress, finished, cancelled, or failed." class="video-status" role="status"></p>
       <form id="wrapped-form" class="wrapped-form">
         <div class="wrapped-command">
           <div class="wrapped-field">
-            <label for="github-username">GitHub username</label>
+            <label for="github-username" title="Enter the public GitHub username whose activity you want to chart.">GitHub username</label>
             <div class="wrapped-input">
               <span aria-hidden="true">@</span>
-              <input id="github-username" name="username" type="text" value="marcelpetrick" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="live-progress">
+              <input id="github-username" title="Enter the public GitHub username whose activity you want to chart." name="username" type="text" value="marcelpetrick" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="live-progress">
             </div>
           </div>
           <div class="wrapped-field wrapped-year">
-            <label for="github-year">Year</label>
-            <input id="github-year" name="year" type="number" value="2026" min="2008" step="1" inputmode="numeric" required aria-describedby="live-progress">
+            <label for="github-year" title="Choose a calendar year from 2008 through the current year in UTC.">Year</label>
+            <input id="github-year" title="Choose a calendar year from 2008 through the current year in UTC." name="year" type="number" value="2026" min="2008" step="1" inputmode="numeric" required aria-describedby="live-progress">
           </div>
-          <button type="submit" class="button primary">Generate Wrapped</button>
-          <button id="live-cancel" type="button" class="button secondary" hidden>Cancel</button>
+          <button type="submit" title="Show the selected account and year using a saved snapshot when available, or collect public commits from GitHub." class="button primary">Generate Wrapped</button>
+          <button id="live-cancel" title="Stop the current GitHub scan." type="button" class="button secondary" hidden>Cancel</button>
         </div>
-        <p id="live-progress" role="status"></p>
-        <p id="live-budget"></p>
+        <p id="live-progress" title="Shows the GitHub scan progress and whether a saved result is in use." role="status"></p>
+        <p id="live-budget" title="Shows the number of GitHub API calls made and the remaining request budget when known."></p>
         <div class="wrapped-cache">
-          <button id="live-refresh" type="button" hidden>Fetch fresh data</button>
-          <button id="live-clear" type="button" hidden>Clear saved result</button>
+          <button id="live-refresh" title="Fetch public commits for this account and year again, bypassing the saved result." type="button" hidden>Fetch fresh data</button>
+          <button id="live-clear" title="Remove the saved browser result for the selected account and year." type="button" hidden>Clear saved result</button>
         </div>
       </form>
     </section>
@@ -66,19 +78,19 @@
       <section class="chart-panel" aria-labelledby="chart-title">
         <div class="chart-header">
           <div>
-            <h2 id="chart-title">Activity waves</h2>
-            <p id="chart-caption">Weekly commits by repository</p>
-            <p id="chart-coverage"></p>
+            <h2 id="chart-title" title="Each ribbon represents a repository. Hover or tap a week, or focus the chart and use the arrow keys to inspect it.">Activity waves</h2>
+            <p id="chart-caption" title="Describes how weekly commit counts determine the ribbon heights.">Weekly commits by repository</p>
+            <p id="chart-coverage" title="Shows the snapshot coverage and whether shaded bands mark future weeks."></p>
           </div>
           <div class="chart-actions">
             <label class="dataset-label">
               <span class="sr-only">Dataset</span>
-              <select id="dataset-source">
-                <option value="real">Bundled · @marcelpetrick</option>
-                <option value="mock">Illustrative data</option>
+              <select id="dataset-source" title="Choose which saved, imported, or illustrative snapshot the page displays.">
+                <option value="real" title="Show the bundled public snapshot for @marcelpetrick without making GitHub API calls.">Bundled · @marcelpetrick</option>
+                <option value="mock" title="Show sample data with fictional activity patterns.">Illustrative data</option>
               </select>
             </label>
-            <a class="insights-link" href="#year-in-detail">Insights ↓</a>
+            <a class="insights-link" title="Jump to repository rankings, activity streaks, and other statistics for this snapshot." href="#year-in-detail">Insights ↓</a>
           </div>
         </div>
         <div class="chart-wrap">
@@ -86,51 +98,51 @@
           <p id="chart-state" role="status">Loading the local snapshot…</p>
         </div>
         <div class="timeline" aria-label="Animation controls">
-          <button id="play" class="play" type="button" aria-label="Play year" title="Play or pause">▶</button>
-          <button id="restart" type="button" class="icon" aria-label="Restart" title="Restart">↺</button>
-          <input id="scrub" type="range" min="0" max="53" value="53" aria-label="Weeks revealed">
-          <output id="week-label" for="scrub">Full year</output>
-          <label class="speed"><span class="sr-only">Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-          <button id="full-view" class="full-view" type="button">Full view</button>
+          <button id="play" title="Play the chart animation for the selected weeks." class="play" type="button" aria-label="Play year">▶</button>
+          <button id="restart" title="Start the chart animation again from the first selected week." type="button" class="icon" aria-label="Restart">↺</button>
+          <input id="scrub" title="Move through the year to reveal the chart up to the selected week." type="range" min="0" max="53" value="53" aria-label="Weeks revealed">
+          <output id="week-label" title="Shows the last week currently revealed by playback or the slider." for="scrub">Full year</output>
+          <label class="speed"><span class="sr-only">Animation speed</span><select id="speed" title="Choose the playback speed for the chart animation and video export."><option value="0.5" title="Play the animation at half the normal speed.">0.5×</option><option value="1" title="Play the animation at normal speed." selected>1×</option><option value="1.5" title="Play the animation at one and a half times the normal speed.">1.5×</option><option value="2" title="Play the animation at twice the normal speed.">2×</option></select></label>
+          <button id="full-view" title="Stop playback and reveal the entire selected week range." class="full-view" type="button">Full view</button>
         </div>
         <div id="legend" class="legend" aria-label="Highlight a repository"></div>
-        <p id="visible-totals" class="chart-totals"></p>
+        <p id="visible-totals" title="Compares commits shown after filtering, commits collected in the selected weeks, and commits in the full snapshot." class="chart-totals"></p>
       </section>
 
       <details class="settings" id="settings">
-        <summary>Chart settings <span aria-hidden="true">≋</span></summary>
+        <summary title="Open or close controls for colors, filters, layout, and the week range.">Chart settings <span aria-hidden="true">≋</span></summary>
         <div class="setting-fields">
-          <label>Palette <select id="palette"><option value="pastel">Soft pastel</option><option value="ocean">Ocean</option><option value="aurora">Aurora</option><option value="mono">High contrast</option><option value="neon">Translucent neon</option><option value="nightfall" selected>Nightfall</option></select></label>
-          <label>Scale <select id="scale"><option value="linear">Linear</option><option value="sqrt">Square root</option><option value="log">Logarithmic</option></select></label>
-          <label>Layout <select id="layout"><option value="centered">Centered</option><option value="stacked" selected>Stacked</option></select></label>
-          <label>Projects per week <input id="topN" type="number" min="1" max="30" value="6"></label>
-          <label>Minimum yearly commits <input id="minCommits" type="number" min="1" max="99999" value="2"></label>
-          <label>Minimum active weeks <input id="minActiveWeeks" type="number" min="1" max="53" value="1"></label>
-          <label>Opacity <input id="opacity" type="range" min=".25" max="1" step=".05" value=".8"></label>
-          <label>First week <input id="startWeek" type="number" min="1" max="53" value="1"></label>
-          <label>Last week <input id="endWeek" type="number" min="1" max="53" value="53"></label>
-          <label class="check"><input id="labels" type="checkbox" checked> In-wave labels</label>
-          <label class="check"><input id="smoothing" type="checkbox" checked> Smooth edges</label>
-          <label class="check"><input id="weeklyGuides" type="checkbox"> Weekly guides</label>
+          <label title="Choose the colors used for repository ribbons.">Palette <select id="palette" title="Choose the colors used for repository ribbons."><option value="pastel" title="Use muted pastel colors for the repository ribbons.">Soft pastel</option><option value="ocean" title="Use a palette of blues and teals.">Ocean</option><option value="aurora" title="Use a palette of greens, purples, and soft blues.">Aurora</option><option value="mono" title="Use high-contrast shades of blue-gray.">High contrast</option><option value="neon" title="Use vivid neon colors with the current opacity setting.">Translucent neon</option><option value="nightfall" title="Use bright cyan, violet, and pink tones with a glow effect in dark mode." selected>Nightfall</option></select></label>
+          <label title="Choose how commit counts map to ribbon heights.">Scale <select id="scale" title="Choose how commit counts map to ribbon heights."><option value="linear" title="Use equal height for each commit so ribbon heights are proportional to commit counts.">Linear</option><option value="sqrt" title="Use a square-root scale to make smaller weeks easier to see alongside large spikes.">Square root</option><option value="log" title="Use a logarithmic scale to compress large spikes more strongly.">Logarithmic</option></select></label>
+          <label title="Choose where the chart places the repository ribbons.">Layout <select id="layout" title="Choose where the chart places the repository ribbons."><option value="centered" title="Center the ribbon stack vertically so it spreads above and below the middle of the chart.">Centered</option><option value="stacked" title="Stack the ribbons upward from a fixed baseline." selected>Stacked</option></select></label>
+          <label title="Limit each week to this many repositories, ranked by their commit count for that week.">Projects per week <input id="topN" title="Limit each week to this many repositories, ranked by their commit count for that week." type="number" min="1" max="30" value="6"></label>
+          <label title="Show only repositories with at least this many recorded commits across the entire year.">Minimum yearly commits <input id="minCommits" title="Show only repositories with at least this many recorded commits across the entire year." type="number" min="1" max="99999" value="2"></label>
+          <label title="Show only repositories with commits in at least this many weeks across the entire year.">Minimum active weeks <input id="minActiveWeeks" title="Show only repositories with commits in at least this many weeks across the entire year." type="number" min="1" max="53" value="1"></label>
+          <label title="Set how transparent the repository ribbons appear.">Opacity <input id="opacity" title="Set how transparent the repository ribbons appear." type="range" min=".25" max="1" step=".05" value=".8"></label>
+          <label title="Choose the first week included in the chart and exports.">First week <input id="startWeek" title="Choose the first week included in the chart and exports." type="number" min="1" max="53" value="1"></label>
+          <label title="Choose the last week included in the chart and exports.">Last week <input id="endWeek" title="Choose the last week included in the chart and exports." type="number" min="1" max="53" value="53"></label>
+          <label class="check" title="Show repository names on or near their ribbons."><input id="labels" title="Show repository names on or near their ribbons." type="checkbox" checked> In-wave labels</label>
+          <label class="check" title="Draw curved transitions between adjacent weeks."><input id="smoothing" title="Draw curved transitions between adjacent weeks." type="checkbox" checked> Smooth edges</label>
+          <label class="check" title="Show vertical guides for individual weeks."><input id="weeklyGuides" title="Show vertical guides for individual weeks." type="checkbox"> Weekly guides</label>
         </div>
       </details>
 
       <section class="summary" aria-label="Activity summary">
-        <article id="profile-stat" hidden><span>▦</span><div><strong id="stat-profile-contributions">—</strong><small>GitHub profile contributions</small></div></article>
-        <article><span>◫</span><div><strong id="stat-commits">—</strong><small id="stat-commits-label">Public commits collected</small></div></article>
-        <article><span>◇</span><div><strong id="stat-repos">—</strong><small>Active repositories</small></div></article>
-        <article><span>⌁</span><div><strong id="stat-weeks">—</strong><small>Recorded active weeks</small></div></article>
+        <article id="profile-stat" title="The total published on the GitHub profile, which can include issues, pull requests, and other contributions as well as commits." hidden><span>▦</span><div><strong id="stat-profile-contributions">—</strong><small>GitHub profile contributions</small></div></article>
+        <article title="All commits recorded in the loaded snapshot before chart filters."><span>◫</span><div><strong id="stat-commits">—</strong><small id="stat-commits-label">Public commits collected</small></div></article>
+        <article title="Repositories with at least one recorded commit in the loaded snapshot."><span>◇</span><div><strong id="stat-repos">—</strong><small>Active repositories</small></div></article>
+        <article title="Weeks with at least one recorded commit in the loaded snapshot."><span>⌁</span><div><strong id="stat-weeks">—</strong><small>Recorded active weeks</small></div></article>
       </section>
 
       <section id="year-in-detail" class="year-details" aria-labelledby="insights-title" hidden>
-        <h2 id="insights-title">Year in detail</h2>
+        <h2 id="insights-title" title="View statistics for the full loaded snapshot across all weeks and repositories.">Year in detail</h2>
         <div id="insights"></div>
       </section>
 
       <footer class="data-footer">
-        <div><p id="coverage" role="status"></p><p id="source-status" role="status"></p></div>
-        <label class="import">Import JSON <input type="file" id="import" accept=".json,application/json"></label>
-        <button id="download-json" class="button secondary" type="button">Save JSON</button>
+        <div><p id="coverage" title="Describes where the snapshot came from, what it covers, and any known gaps." role="status"></p><p id="source-status" title="Reports problems while loading or importing a snapshot." role="status"></p></div>
+        <label class="import" title="Open a previously saved GitHub Wrapped JSON snapshot from this device.">Import JSON <input type="file" id="import" title="Open a previously saved GitHub Wrapped JSON snapshot from this device." accept=".json,application/json"></label>
+        <button id="download-json" title="Download the full loaded snapshot as JSON so you can import it again later." class="button secondary" type="button">Save JSON</button>
       </footer>
     </div>
   </main>
@@ -139,14 +151,14 @@
   <div id="inspect-announcement" class="sr-only" aria-live="polite"></div>
 
   <dialog id="export-dialog" aria-labelledby="preview-title">
-    <div class="dialog-header"><h2 id="preview-title">Export preview</h2><button id="close-preview" class="icon" type="button" aria-label="Close preview">×</button></div>
-    <label class="export-style">Composition <select id="export-style"><option value="social">Social card</option><option value="chart">Chart only</option></select></label>
-    <img id="preview-image" alt="Preview of the PNG export">
-    <p id="export-status" role="status"></p>
+    <div class="dialog-header"><h2 id="preview-title" title="Preview how the current chart will look in the exported PNG.">Export preview</h2><button id="close-preview" title="Close the export preview and return to the chart." class="icon" type="button" aria-label="Close preview">×</button></div>
+    <label class="export-style">Composition <select id="export-style" title="Choose which details the PNG includes around the chart."><option value="social" title="Include the chart, snapshot totals, and project branding in a social sharing card.">Social card</option><option value="chart" title="Export a simpler PNG focused on the chart.">Chart only</option></select></label>
+    <img id="preview-image" title="Shows the PNG as it will appear when saved or shared." alt="Preview of the PNG export">
+    <p id="export-status" title="Reports preview generation, clipboard, and sharing results." role="status"></p>
     <div class="dialog-actions">
-      <button id="copy-post" class="button secondary" type="button">Copy post text</button>
-      <button id="save-png" class="button secondary" type="button">Download PNG</button>
-      <button id="share-file" class="button primary" type="button">Share image</button>
+      <button id="copy-post" title="Copy a ready-to-post caption for the snapshot to your clipboard." class="button secondary" type="button">Copy post text</button>
+      <button id="save-png" title="Save the previewed image as a PNG file." class="button secondary" type="button">Download PNG</button>
+      <button id="share-file" title="Share the image using your device’s share menu, or download it if image sharing is unavailable." class="button primary" type="button">Share image</button>
     </div>
   </dialog>
 </body>

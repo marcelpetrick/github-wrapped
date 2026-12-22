@@ -113,7 +113,7 @@ function draw() {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-pressed', String(highlighted === item.id));
-      button.title = item.fullName;
+      button.title = item.fullName + ' · Highlight this repository in the chart. Select it again to restore equal emphasis.';
       const swatch = label('', 'swatch');
       swatch.style.backgroundColor = item.color;
       button.append(swatch, label(item.name));
@@ -249,8 +249,10 @@ async function load(source) {
 function pause() {
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
-  byId('play').textContent = '▶';
-  byId('play').setAttribute('aria-label', 'Play year');
+  const button = byId('play');
+  button.textContent = '▶';
+  button.setAttribute('aria-label', 'Play year');
+  button.title = 'Play the chart animation for the selected weeks.';
 }
 
 function changeReveal(count) {
@@ -271,8 +273,10 @@ function play() {
   const end = chart.model.endWeek + 1;
   if (reduceMotion.matches) return changeReveal(end);
   if (revealed >= end || revealed < start) changeReveal(start);
-  byId('play').textContent = 'Ⅱ';
-  byId('play').setAttribute('aria-label', 'Pause year');
+  const button = byId('play');
+  button.textContent = 'Ⅱ';
+  button.setAttribute('aria-label', 'Pause year');
+  button.title = 'Pause the chart animation at the current week.';
   let last;
   function advance(time) {
     const speed = Number(byId('speed').value);
@@ -306,10 +310,12 @@ async function renderVideo() {
   pause();
   const snapshot = dataset;
   const button = byId('render-video');
+  const renderTitle = button.title;
   const status = byId('video-status');
   const controller = new AbortController();
   videoRender = controller;
   button.textContent = 'Cancel video';
+  button.title = 'Stop rendering the video.';
   status.textContent = 'Rendering the selected weeks. Keep this tab active.';
   try {
     const { blob, extension } = await createTimelineVideo(snapshot, settings, {
@@ -322,6 +328,7 @@ async function renderVideo() {
   } finally {
     videoRender = undefined;
     button.textContent = 'Render video';
+    button.title = renderTitle;
   }
 }
 
@@ -376,6 +383,7 @@ const liveSource = bindLiveSource({
     let option = select.querySelector('option[value="live"]');
     if (!option) {
       option = new Option('', 'live');
+      option.title = 'Show the public GitHub activity snapshot collected in this browser.';
       select.add(option);
     }
     option.textContent = 'Browser · @' + value.username + ' · ' + value.year;
@@ -398,7 +406,9 @@ byId('import').addEventListener('change', async event => {
     displayDataset(value);
     const select = byId('dataset-source');
     select.querySelector('option[value="imported"]')?.remove();
-    select.add(new Option('Imported snapshot', 'imported'));
+    const option = new Option('Imported snapshot', 'imported');
+    option.title = 'Show the activity snapshot loaded from the imported JSON file.';
+    select.add(option);
     cached.set('imported', value);
     displayedSource = 'imported';
     select.value = 'imported';
@@ -416,7 +426,9 @@ byId('theme').addEventListener('click', event => {
   const light = current === 'dark';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   event.currentTarget.textContent = light ? '☾' : '☼';
-  event.currentTarget.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+  const nextMode = light ? 'dark' : 'light';
+  event.currentTarget.setAttribute('aria-label', 'Switch to ' + nextMode + ' mode');
+  event.currentTarget.title = 'Switch the page and chart to ' + nextMode + ' mode.';
   draw();
 });
 for (const button of document.querySelectorAll('[data-concept-choice]')) {
@@ -482,6 +494,13 @@ byId('copy-post').addEventListener('click', async () => {
   }
 });
 const initial = new URLSearchParams(location.search);
+for (const select of document.querySelectorAll('select')) {
+  const describeSelection = () => {
+    select.title = select.selectedOptions[0].title;
+  };
+  select.addEventListener('pointerenter', describeSelection);
+  select.addEventListener('input', describeSelection);
+}
 const concept = initial.get('concept');
 for (const button of document.querySelectorAll('[data-concept-choice]')) {
   if (button.dataset.conceptChoice === concept) button.click();

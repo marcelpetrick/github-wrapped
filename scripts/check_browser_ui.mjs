@@ -246,6 +246,39 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await page.goto(origin + '/github-wrapped/');
     await see(page, '#stat-commits', '7,237');
+    const missingTooltips = await page.locator(
+      'button, a[href], input, select, option, summary, output, .summary article, .insight-card, .insight-ranking li',
+    ).evaluateAll(items => items.filter(item => !item.title.trim())
+      .map(item => item.id || item.textContent.trim() || item.outerHTML));
+    assert.deepEqual(missingTooltips, [], 'each control, option and readout has its own tooltip');
+    assert.match(await page.locator('#legend button').first().getAttribute('title'), /highlight.*again/i);
+    await page.locator('#speed').evaluate(select => { select.value = '2'; });
+    await page.locator('#speed').hover();
+    assert.match(await page.locator('#speed').getAttribute('title'), /twice/i);
+    await page.locator('#speed').selectOption('1');
+    assert.match(await page.locator('#speed').getAttribute('title'), /normal speed/i);
+
+    const project = page.locator('.project-meta');
+    assert.equal(await project.getByRole('link', { name: 'GitHub project' }).getAttribute('href'),
+      'https://github.com/marcelpetrick/github-wrapped');
+    assert.equal(await project.getByRole('link', { name: '@marcelpetrick' }).getAttribute('href'),
+      'https://github.com/marcelpetrick');
+    const about = project.locator('.project-info');
+    assert.equal(await about.isVisible(), false);
+    await project.hover();
+    await about.waitFor({ state: 'visible' });
+    assert.match(await about.textContent(), /public GitHub commits.*JavaScript.*Python.*100%.*runtime line coverage/s);
+    const license = about.getByRole('link', { name: 'GPL-3.0-or-later' });
+    assert.match(await license.getAttribute('href'), /LICENSE$/);
+    await license.hover();
+    assert.ok(await about.isVisible());
+    await page.locator('#subtitle').hover();
+    await about.waitFor({ state: 'hidden' });
+    await project.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await about.waitFor({ state: 'visible' });
+    await page.keyboard.press('Enter');
+    await about.waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#github-username').inputValue(), 'marcelpetrick');
     const year = page.locator('#github-year');
     assert.equal(await year.inputValue(), '2026');
@@ -404,15 +437,19 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await page.locator('#export-dialog').waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.getElementById('dataset-source').value === 'imported'
       && !document.getElementById('import').files.length);
+    assert.match(await page.locator('#dataset-source option[value="imported"]').getAttribute('title'), /JSON/);
     await page.locator('#import').dispatchEvent('change');
     assert.equal(await page.locator('#dataset-source').inputValue(), 'imported');
     await page.setViewportSize({ width: 640, height: 820 });
     await page.locator('[data-concept-choice="glass"]').click();
     const snapshot = JSON.parse(snapshots.real.toString());
     snapshot.username = 'imported-user';
-    snapshot.repositories[0].name = 'Extremely long project name '.repeat(5);
+    snapshot.repositories[0].name = 'Cafe\u0301 日本語 🧑🏽‍💻 '.repeat(10);
+    snapshot.repositories[0].fullName = 'fixtures/' + snapshot.repositories[0].name;
     await page.locator('#import').setInputFiles({ name: 'saved.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(snapshot)) });
     await see(page, '#subtitle', 'imported-user');
+    const repositoryHint = page.locator('#legend button', { hasText: '日本語' });
+    assert.ok((await repositoryHint.getAttribute('title')).startsWith(snapshot.repositories[0].fullName));
     await page.locator('#import').setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
     await see(page, '#source-status', 'Import failed');
     const jsonDownload = page.waitForEvent('download');
@@ -479,6 +516,7 @@ test('the Pages app charts bundled and collected activity, imports data and expo
     await username.fill('fixture-user');
     await generate.click();
     await see(page, '#subtitle', 'fixture-user');
+    assert.match(await page.locator('#dataset-source option[value="live"]').getAttribute('title'), /browser/i);
     await see(page, '#stat-commits', '3');
     await see(page, '#insights', 'night-garden');
     await see(page, '#live-budget', '4 API calls used');

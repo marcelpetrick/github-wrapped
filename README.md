@@ -26,6 +26,8 @@ Open [the local prototype](http://127.0.0.1:8765/). The page loads scripts and d
 
 ## Explore and export
 
+Hover over a control or statistic for a short explanation. The project and author links are in the top-right corner. Hover there or open **About** to see how the app is built, what the tests cover, and which license it uses.
+
 1. Switch between **Editorial**, **Studio**, and **Glass** in the header. Choose **Illustrative data** from the dataset menu to compare the designs on the same fixture.
 2. Hover or tap a week to see its recorded counts. With the chart focused, use the left and right arrow keys. Select a repository in the legend to highlight it.
 3. Open **Chart settings** to adjust the scale, palette, filters, or week range. **Nightfall** with **Stacked** is the default, inspired by the approved mockup. With **In-wave labels** enabled, every visible repository gets a name. Thin ribbons use connected callouts.
