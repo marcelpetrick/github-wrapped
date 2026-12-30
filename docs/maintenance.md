@@ -75,3 +75,14 @@ The browser journey checks titles for controls, options, summaries, and generate
 Review of `eb09eb868f9dd8ab673a6844abbf4ad7d082a957` reproduced the staged site, browser journeys, and DOM contracts in a clean clone. Local checks covered all 2,243 measured runtime lines and 1,040 measured branches. Per the user request, the local maintenance run omitted mutation testing and Docker. GitHub measured 2,243 of 2,243 lines and 1,041 of 1,041 branches, and killed 3,964 of 4,708 mutants (84.20%), with 696 survivors and 48 timeouts. Every mutation in the added tooltip code was killed. The existing chart inspection tests still do not detect several viewport-positioning mutations. [Pages run and quality evidence](https://github.com/marcelpetrick/github-wrapped/actions/runs/51052730464)
 
 GitHub published the `v0.4.0` tag at that exact commit on 22 December 2026 at 13:22 CET. The release archive matched the downloaded `SHA256SUMS`. Its HTML entry point matched the deployed site byte for byte. The generated changelog lists the changes since `v0.3.0`. The branch and tag checks passed, and the live Pages coverage and mutation badges matched the release archive. [Tagged release run](https://github.com/marcelpetrick/github-wrapped/actions/runs/51054537859) · [Tagged Pages check](https://github.com/marcelpetrick/github-wrapped/actions/runs/51054538226) · [Release v0.4.0](https://github.com/marcelpetrick/github-wrapped/releases/tag/v0.4.0)
+
+## Dependency maintenance
+
+Dependabot alert 1 identifies domutils 3.2.2 in the render test tools. LinkeDOM
+still requests htmlparser2 10.1.0, which requires the affected domutils 3 series.
+The scoped override uses htmlparser2 12.0.0. Both of LinkeDOM's dependency paths
+now resolve domutils 4.1.2. The render contract and mutation checks exercise
+the override. Remove it when LinkeDOM adopts a patched parser dependency.
+
+The dependency review retains linkify-it-py 2.2.3. The current markdown-it-py
+release requires a version below 3.0.0.
